@@ -185,22 +185,37 @@
   .img-box {
     position: relative; background: var(--img-bg);
     height: 600px; max-height: 70vh;
-    display: flex; align-items: center; justify-content: center; overflow: auto;
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+    user-select: none; -webkit-user-select: none;
   }
+  .img-box.can-pan { cursor: grab; touch-action: none; }
+  .img-box.panning { cursor: grabbing; touch-action: none; }
   .img-box img {
     max-width: 95%; max-height: 95%; object-fit: contain;
-    border-radius: 8px; transition: transform 0.18s ease; cursor: zoom-in; user-select: none;
+    border-radius: 8px; transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+    cursor: zoom-in; user-select: none; -webkit-user-drag: none; will-change: transform;
   }
+  .img-box.can-pan img { cursor: grab; }
+  .img-box.panning img { cursor: grabbing; transition: none !important; }
   .img-float-tools {
-    position: absolute; top: 14px; left: 14px; display: flex; gap: 6px;
-    background: rgba(11, 17, 32, 0.78); backdrop-filter: blur(8px);
-    padding: 6px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.12);
+    position: absolute; top: 14px; left: 14px; z-index: 5; display: flex; align-items: center; gap: 5px;
+    background: rgba(11, 17, 32, 0.82); backdrop-filter: blur(8px);
+    padding: 5px 6px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.14);
   }
   .img-float-tools button {
     border: none; background: transparent; color: #fff;
     width: 32px; height: 32px; border-radius: 8px; font-size: 13px; cursor: pointer; display: grid; place-items: center;
+    transition: background 0.15s, transform 0.12s;
   }
   .img-float-tools button:hover { background: rgba(255,255,255,0.18); }
+  .img-float-tools button.active {
+    background: linear-gradient(135deg, #0D9488, #4F46E5); color: #fff;
+    box-shadow: 0 2px 10px rgba(79, 70, 229, 0.45);
+  }
+  .zoom-pct {
+    color: #CBD5E1; font-size: 11px; font-weight: 800; padding: 0 5px;
+    min-width: 38px; text-align: center; direction: ltr; user-select: none;
+  }
 
   .rx-nav {
     padding: 13px 18px; display: flex; align-items: center; justify-content: space-between;
@@ -666,14 +681,17 @@
 
     <div id="focusBox" class="rx-layout">
       <div class="card">
-        <div class="img-box" onwheel="wheelZoom(event)">
-          <div class="img-float-tools">
-            <button title="تكبير" onclick="zoom(0.25)"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
-            <button title="تصغير" onclick="zoom(-0.25)"><i class="fa-solid fa-magnifying-glass-minus"></i></button>
+        <div id="imgBox" class="img-box" onwheel="wheelZoom(event)">
+          <div class="img-float-tools" onmousedown="event.stopPropagation()" ontouchstart="event.stopPropagation()">
+            <button id="btnHand" title="أداة اليد — اسحب الصورة بالماوس أو الإصبع" onclick="togglePanMode()"><i class="fa-solid fa-hand"></i></button>
+            <button title="تكبير" onclick="zoom(0.35)"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+            <span id="zoomPct" class="zoom-pct">100%</span>
+            <button title="تصغير" onclick="zoom(-0.35)"><i class="fa-solid fa-magnifying-glass-minus"></i></button>
             <button title="تدوير" onclick="rot(-90)"><i class="fa-solid fa-rotate-left"></i></button>
             <button title="إعادة ضبط" onclick="resetImg()"><i class="fa-solid fa-compress"></i></button>
+            <button title="ملء الشاشة" onclick="openLb()"><i class="fa-solid fa-expand"></i></button>
           </div>
-          <img id="rxImg" src="" alt="صورة الروشتة" onclick="openLb()">
+          <img id="rxImg" src="" alt="صورة الروشتة" draggable="false" ondblclick="toggleQuickZoom()">
         </div>
         <div class="rx-nav">
           <button class="nav-btn" onclick="step(-1)"><i class="fa-solid fa-chevron-right"></i> السابقة</button>
@@ -1027,7 +1045,7 @@ let auditLog = JSON.parse(localStorage.getItem(LS_AUDIT) || '[]');
 
 let rxList = [], rxIdx = 0, gPage = 0;
 const G_PER = 18;
-let sc = 1, dg = 0;
+let sc = 1, dg = 0, panX = 0, panY = 0, panMode = false;
 
 let edaCat = -1, edaMkt = false, edaPriceAsc = false;
 let edaList = [], ePage = 0, eTimer = null;
@@ -1310,11 +1328,38 @@ function openCard(id) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-function zoom(d) { sc = Math.max(0.6, Math.min(3, +(sc + d).toFixed(2))); applyTf(); }
+function togglePanMode() {
+  panMode = !panMode;
+  $('btnHand').classList.toggle('active', panMode);
+  updatePanCursor();
+  if (panMode) toast('وضع اليد مفعّل — اسحب الصورة بالماوس أو الإصبع');
+}
+function updatePanCursor() {
+  const box = $('imgBox');
+  if (!box) return;
+  const active = panMode || sc > 1.01;
+  box.classList.toggle('can-pan', active);
+}
+function zoom(d) {
+  sc = Math.max(0.6, Math.min(5, +(sc + d).toFixed(2)));
+  if (sc <= 1) { panX = 0; panY = 0; }
+  applyTf();
+}
+function toggleQuickZoom() {
+  if (sc > 1.1) { resetImg(); }
+  else { sc = 2.25; panX = 0; panY = 0; applyTf(); }
+}
 function rot(d) { dg = (dg + d) % 360; applyTf(); }
-function resetImg() { sc = 1; dg = 0; applyTf(); }
-function applyTf() { $('rxImg').style.transform = `scale(${sc}) rotate(${dg}deg)`; }
-function wheelZoom(e) { if (!e.ctrlKey) return; e.preventDefault(); zoom(e.deltaY < 0 ? 0.2 : -0.2); }
+function resetImg() { sc = 1; dg = 0; panX = 0; panY = 0; applyTf(); }
+function applyTf() {
+  $('rxImg').style.transform = `translate3d(${panX}px, ${panY}px, 0) scale(${sc}) rotate(${dg}deg)`;
+  const zp = $('zoomPct'); if (zp) zp.textContent = Math.round(sc * 100) + '%';
+  updatePanCursor();
+}
+function wheelZoom(e) {
+  e.preventDefault();
+  zoom(e.deltaY < 0 ? 0.25 : -0.25);
+}
 function openLb() { const it = rxList[rxIdx]; if (!it) return; $('lbImg').src = it.img; $('lbImg').style.transform = `rotate(${dg}deg)`; $('lb').style.display = 'flex'; }
 function closeLb() { $('lb').style.display = 'none'; }
 
@@ -1856,14 +1901,77 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'Escape') closeLb();
 });
 
-(function bindSwipe() {
-  const box = document.querySelector('.img-box');
+(function bindViewerPanAndSwipe() {
+  const box = $('imgBox');
   if (!box) return;
-  let sx = 0, sy = 0;
-  box.addEventListener('touchstart', e => { if (e.touches.length === 1 && sc <= 1.05) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; } }, { passive: true });
+  let dragging = false, moved = false;
+  let startX = 0, startY = 0, baseX = 0, baseY = 0;
+  let swipeX = 0, swipeY = 0;
+
+  // Mouse Drag-to-Pan (works when Hand Mode is ON or image is zoomed in!)
+  box.addEventListener('mousedown', e => {
+    if (e.button !== 0) return;
+    if (!(panMode || sc > 1.01)) return;
+    e.preventDefault();
+    dragging = true; moved = false;
+    startX = e.clientX; startY = e.clientY;
+    baseX = panX; baseY = panY;
+    box.classList.add('panning');
+  });
+  window.addEventListener('mousemove', e => {
+    if (!dragging) return;
+    const dx = e.clientX - startX, dy = e.clientY - startY;
+    if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
+    panX = baseX + dx;
+    panY = baseY + dy;
+    applyTf();
+  });
+  window.addEventListener('mouseup', () => {
+    if (!dragging) return;
+    dragging = false;
+    box.classList.remove('panning');
+  });
+
+  // Click on image -> open Fullscreen ONLY when not dragging and not in Hand Mode
+  $('rxImg').addEventListener('click', () => {
+    if (moved) { moved = false; return; }
+    if (!panMode && sc <= 1.01) openLb();
+  });
+
+  // Touch: 1-finger Pan when Hand Mode ON or Zoomed; Swipe left/right to change Rx otherwise
+  box.addEventListener('touchstart', e => {
+    if (e.touches.length !== 1) return;
+    const t = e.touches[0];
+    if (panMode || sc > 1.01) {
+      dragging = true; moved = false;
+      startX = t.clientX; startY = t.clientY;
+      baseX = panX; baseY = panY;
+      box.classList.add('panning');
+    } else {
+      swipeX = t.clientX; swipeY = t.clientY;
+    }
+  }, { passive: true });
+
+  box.addEventListener('touchmove', e => {
+    if (!dragging || e.touches.length !== 1) return;
+    e.preventDefault();
+    const t = e.touches[0];
+    const dx = t.clientX - startX, dy = t.clientY - startY;
+    if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
+    panX = baseX + dx;
+    panY = baseY + dy;
+    applyTf();
+  }, { passive: false });
+
   box.addEventListener('touchend', e => {
-    if (!sx || sc > 1.05) return;
-    const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = 0;
+    if (dragging) {
+      dragging = false;
+      box.classList.remove('panning');
+      return;
+    }
+    if (!swipeX || sc > 1.05 || panMode) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - swipeX, dy = t.clientY - swipeY; swipeX = 0;
     if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) step(dx < 0 ? 1 : -1);
   }, { passive: true });
 })();
