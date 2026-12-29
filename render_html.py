@@ -11,7 +11,7 @@ OUT_DIR = Path(r"d:\Pharmacy\SehaCom_Share_Package")
 ADMIN_SHA256 = "5289b2abc3af93cfdcb1872aff3092555cc6bf0598409e3b91579b84afa2220f"
 
 
-def render_luxury_atlas_html(sc_cnt: int, yp_cnt: int, eda_total: int) -> str:
+def render_luxury_atlas_html(sc_cnt: int, yp_cnt: int, eda_total: int, hf_cnt: int = 1988) -> str:
     favicon_svg = (
         "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E"
         "%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E"
@@ -589,6 +589,7 @@ def render_luxury_atlas_html(sc_cnt: int, yp_cnt: int, eda_total: int) -> str:
       padding: 9px 6px; font-size: 12px; gap: 5px;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }}
+    .tabs button:last-child {{ grid-column: 1 / -1; }}
     .tabs button .cnt {{ font-size: 10.5px; padding: 1px 6px; flex-shrink: 0; }}
 
     main {{ margin: 12px auto 34px auto; padding: 0 10px; }}
@@ -702,6 +703,9 @@ def render_luxury_atlas_html(sc_cnt: int, yp_cnt: int, eda_total: int) -> str:
       </button>
       <button id="tYP" onclick="switchTab('yopharma')">
         <i class="fa-brands fa-telegram"></i> روشتات تليجرام <span class="cnt">{yp_cnt}</span>
+      </button>
+      <button id="tHF" onclick="switchTab('huggingface')">
+        <i class="fa-solid fa-face-smile-beam"></i> روشتات Hugging Face <span class="cnt">{hf_cnt:,}</span>
       </button>
       <button id="tEDA" onclick="switchTab('eda')">
         <i class="fa-solid fa-database"></i> هيئة الدواء <span class="cnt">{eda_total:,}</span>
@@ -882,16 +886,16 @@ def render_luxury_atlas_html(sc_cnt: int, yp_cnt: int, eda_total: int) -> str:
 
       <div class="dl-kpis" id="dlKpis"></div>
 
-      <!-- FULL MASTER BUNDLE HERO (ALL 840 IMAGES + ALL FORMATS + SQLITE SQL) -->
+      <!-- FULL MASTER BUNDLE HERO (ALL 2,828 IMAGES + ALL FORMATS + SQLITE SQL) -->
       <div class="dl-hero">
         <div style="flex:1;min-width:260px;">
-          <h3><i class="fa-solid fa-box-open" style="color:#5EEAD4;"></i> الحزمة الشاملة الكاملة (840 روشتة بالصور + قاعدة البيانات)</h3>
-          <p>ملف ZIP واحد منظم يضم كل صور <b>صحة كوم (541)</b> + <b>تليجرام (299)</b> في <code>images/</code> + ملفات <code>JSONL / JSON / CSV Excel / Qwen-VL</code> + ملف قاعدة بيانات <code>SQLite (.sql)</code> شامل أحدث تعديلات الصيادلة من Supabase!</p>
+          <h3><i class="fa-solid fa-box-open" style="color:#5EEAD4;"></i> الحزمة الشاملة الكاملة ({sc_cnt + yp_cnt + hf_cnt:,} روشتة بالصور + قاعدة البيانات)</h3>
+          <p>ملف ZIP واحد منظم يضم كل صور <b>صحة كوم ({sc_cnt})</b> + <b>تليجرام ({yp_cnt})</b> + <b>Hugging Face ({hf_cnt:,})</b> في <code>images/</code> + ملفات <code>JSONL / JSON / CSV Excel / Qwen-VL</code> + ملف قاعدة بيانات <code>SQLite (.sql)</code> شامل أحدث تعديلات الصيادلة من Supabase!</p>
           <div class="dl-meta-row" id="heroMetaChips"></div>
         </div>
         <div class="dl-btns" style="flex-direction:column;min-width:225px;">
           <button class="dl-btn zip" style="padding:11px 16px;justify-content:center;font-size:13.5px;" onclick="dlZipBundle('combined')">
-            <i class="fa-solid fa-file-zipper"></i> تحميل الحزمة الكاملة ZIP (~44 MB)
+            <i class="fa-solid fa-file-zipper"></i> تحميل الحزمة الكاملة ZIP (~116 MB)
           </button>
           <button class="dl-btn" style="background:rgba(255,255,255,0.14);color:#fff;border-color:rgba(255,255,255,0.24);justify-content:center;" onclick="dlDataset('combined','sql')">
             <i class="fa-solid fa-database"></i> قاعدة البيانات SQLite (.sql) فقط
@@ -937,11 +941,27 @@ def render_luxury_atlas_html(sc_cnt: int, yp_cnt: int, eda_total: int) -> str:
           </div>
         </div>
 
+        <!-- 2b. Hugging Face Rosheta Dataset -->
+        <div class="dl-card">
+          <div>
+            <h3><i class="fa-solid fa-face-smile-beam" style="color:#D97706;"></i> روشتات Hugging Face ({hf_cnt:,} روشتة)</h3>
+            <p>تشمل كل الـ {hf_cnt:,} روشتة مصرية فريدة بالتشخيص والجرعات وتقييم الوضوح + مطابقة EDA V2.</p>
+            <div class="dl-meta-row" id="metaHf"></div>
+          </div>
+          <div class="dl-btns">
+            <button class="dl-btn zip" onclick="dlZipBundle('huggingface')"><i class="fa-solid fa-file-zipper"></i> ZIP بالصور (~73 MB)</button>
+            <button class="dl-btn primary" onclick="dlDataset('huggingface','jsonl')"><i class="fa-solid fa-download"></i> JSONL</button>
+            <button class="dl-btn" onclick="dlDataset('huggingface','json')"><i class="fa-solid fa-code"></i> JSON</button>
+            <button class="dl-btn" onclick="dlDataset('huggingface','csv')"><i class="fa-solid fa-file-excel"></i> CSV</button>
+            <button class="dl-btn" onclick="dlDataset('huggingface','sql')"><i class="fa-solid fa-database"></i> SQL</button>
+          </div>
+        </div>
+
         <!-- 3. Combined AI / Training Exports -->
         <div class="dl-card">
           <div>
-            <h3><i class="fa-solid fa-robot" style="color:#7C3AED;"></i> داتا التدريب المجمّعة ({sc_cnt + yp_cnt} روشتة)</h3>
-            <p>دمج صحة كوم + تليجرام بصيغ جاهزة للتدريب (Qwen2.5-VL Chat Messages + JSONL + CSV + SQL).</p>
+            <h3><i class="fa-solid fa-robot" style="color:#7C3AED;"></i> داتا التدريب المجمّعة ({sc_cnt + yp_cnt + hf_cnt:,} روشتة)</h3>
+            <p>دمج صحة كوم + تليجرام + Hugging Face بصيغ جاهزة للتدريب (Qwen2.5-VL + JSONL + CSV + SQL).</p>
             <div class="dl-meta-row" id="metaCombined"></div>
           </div>
           <div class="dl-btns">
@@ -1093,6 +1113,7 @@ def render_luxury_atlas_html(sc_cnt: int, yp_cnt: int, eda_total: int) -> str:
 
 <script src="data/sehacom_data.js"></script>
 <script src="data/yopharma_api_data.js"></script>
+<script src="data/hf_data.js"></script>
 <script src="data/eda_master_data.js"></script>
 <script src="data/supabase_config.js"></script>
 <script>
@@ -1163,9 +1184,10 @@ let supabaseLive = false;
 let syncModeLabel = 'محفوظ في ذاكرة المتصفح';
 
 let favs = new Set(JSON.parse(localStorage.getItem(LS_FAV) || '[]'));
-let editsStore = JSON.parse(localStorage.getItem(LS_EDITS) || '{{"sehacom":{{}},"yopharma":{{}}}}');
+let editsStore = JSON.parse(localStorage.getItem(LS_EDITS) || '{{"sehacom":{{}},"yopharma":{{}},"huggingface":{{}}}}');
 if (!editsStore.sehacom) editsStore.sehacom = {{}};
 if (!editsStore.yopharma) editsStore.yopharma = {{}};
+if (!editsStore.huggingface) editsStore.huggingface = {{}};
 let auditLog = JSON.parse(localStorage.getItem(LS_AUDIT) || '[]');
 
 let rxList = [], rxIdx = 0, gPage = 0;
@@ -1199,7 +1221,8 @@ function persistLocal() {{
 function updateEditCounters() {{
   const c1 = Object.keys(editsStore.sehacom || {{}}).length;
   const c2 = Object.keys(editsStore.yopharma || {{}}).length;
-  $('editBadgeCnt').textContent = (c1 + c2);
+  const c3 = Object.keys(editsStore.huggingface || {{}}).length;
+  $('editBadgeCnt').textContent = (c1 + c2 + c3);
   if (portalUnlocked) renderDownloadCenter();
 }}
 
@@ -1239,7 +1262,7 @@ async function initServerSync() {{
         ind.title = 'اضغط لتحديث التعديلات من Supabase الآن';
         ind.onclick = () => initServerSync().then(() => toast('تم تحديث التعديلات من Supabase'));
         ind.innerHTML = '<i class="fa-solid fa-cloud"></i> Supabase متصل';
-        const fresh = {{ sehacom: {{}}, yopharma: {{}} }};
+        const fresh = {{ sehacom: {{}}, yopharma: {{}}, huggingface: {{}} }};
         (rows || []).forEach(r => {{
           if (fresh[r.source]) {{
             fresh[r.source][r.rx_id] = {{ meds: r.meds_json, updated_at: r.updated_at || '' }};
@@ -1269,7 +1292,7 @@ async function initServerSync() {{
     syncModeLabel = 'متزامن لحظيًا مع SQLite';
     ind.classList.add('live');
     ind.innerHTML = '<i class="fa-solid fa-database"></i> متصل بـ SQLite';
-    ['sehacom', 'yopharma'].forEach(src => {{
+    ['sehacom', 'yopharma', 'huggingface'].forEach(src => {{
       Object.assign(editsStore[src], (data.edits && data.edits[src]) || {{}});
     }});
     if (Array.isArray(data.audit_log) && data.audit_log.length) {{
@@ -1375,6 +1398,7 @@ function switchTab(next) {{
   tab = next;
   $('tSC').classList.toggle('active', next === 'sehacom');
   $('tYP').classList.toggle('active', next === 'yopharma');
+  $('tHF').classList.toggle('active', next === 'huggingface');
   $('tEDA').classList.toggle('active', next === 'eda');
   $('tDL').classList.toggle('active', next === 'downloads');
 
@@ -1420,7 +1444,8 @@ function toggleRxMode() {{
 }}
 
 function filterRx() {{
-  const src = tab === 'yopharma' ? (window.YOPHARMA_ITEMS || []) : (window.SEHACOM_ITEMS || []);
+  const src = tab === 'yopharma' ? (window.YOPHARMA_ITEMS || [])
+    : (tab === 'huggingface' ? (window.HF_ITEMS || []) : (window.SEHACOM_ITEMS || []));
   const q = ($('rxQ').value || '').toLowerCase().trim();
   rxList = src.filter(x => {{
     if (favOnly && !favs.has(x.id)) return false;
@@ -1527,7 +1552,7 @@ function renderFocus() {{
   const edited = isItemEdited(tab, it.id);
 
   $('rxCode').textContent = it.id;
-  $('rxBadge').innerHTML = tab === 'yopharma'
+  $('rxBadge').innerHTML = (tab === 'yopharma' || tab === 'huggingface') && it.sp
     ? `<i class="fa-solid fa-pills"></i> ${{meds.length}} أدوية • ${{esc(it.sp)}}`
     : `<i class="fa-solid fa-pills"></i> ${{meds.length}} أدوية`;
   $('rxEditedTag').classList.toggle('hidden', !edited);
@@ -1905,16 +1930,22 @@ function fmtBytes(b) {{
 }}
 function estImgMB(recs) {{
   let mb = 0;
-  recs.forEach(r => {{ mb += r.source === 'sehacom_ground_truth' ? 0.0311 : 0.0869; }});
+  recs.forEach(r => {{
+    if (r.source === 'sehacom_ground_truth') mb += 0.0311;
+    else if (r.source === 'huggingface_rosheta') mb += 0.0359;
+    else mb += 0.0869;
+  }});
   return mb;
 }}
 
 function renderDownloadCenter() {{
   const scItems = window.SEHACOM_ITEMS || [];
   const ypItems = window.YOPHARMA_ITEMS || [];
+  const hfItems = window.HF_ITEMS || [];
   const edaRows = window.EDA_ROWS || [];
   const scEd = Object.keys(editsStore.sehacom || {{}}).length;
   const ypEd = Object.keys(editsStore.yopharma || {{}}).length;
+  const hfEd = Object.keys(editsStore.huggingface || {{}}).length;
   const ypDoneCnt = ypItems.filter(x => x.st === 'Done').length;
   const ypRevCnt = ypItems.length - ypDoneCnt;
 
@@ -1923,24 +1954,26 @@ function renderDownloadCenter() {{
 
   const scRecs = buildExportRecords('sehacom');
   const ypRecs = buildExportRecords(getYpScope());
+  const hfRecs = buildExportRecords('huggingface');
   const cbRecs = buildExportRecords('combined');
   const edRecs = buildExportRecords('edited_only');
   const scDrugs = scRecs.reduce((s, r) => s + r.medications_count, 0);
   const ypDrugs = ypRecs.reduce((s, r) => s + r.medications_count, 0);
+  const hfDrugs = hfRecs.reduce((s, r) => s + r.medications_count, 0);
   const cbDrugs = cbRecs.reduce((s, r) => s + r.medications_count, 0);
   const totalImgsMB = estImgMB(cbRecs);
 
   $('dlKpis').innerHTML = `
-    <div class="dl-kpi" style="border-top-color:#0D9488;"><div class="lbl">روشتات صحة كوم</div><div class="val">${{scItems.length}}</div><div class="sub">16.8 MB صور • مُعدّلة: ${{scEd}}</div></div>
-    <div class="dl-kpi" style="border-top-color:#2563EB;"><div class="lbl">روشتات تليجرام</div><div class="val">${{ypItems.length}}</div><div class="sub">26.0 MB صور • دقيقة: ${{ypDoneCnt}} | مراجعة: ${{ypRevCnt}}</div></div>
-    <div class="dl-kpi" style="border-top-color:#7C3AED;"><div class="lbl">إجمالي الداتا المجمّعة</div><div class="val">${{cbRecs.length}}</div><div class="sub">${{cbDrugs.toLocaleString()}} صنف • ~${{totalImgsMB.toFixed(1)}} MB صور</div></div>
-    <div class="dl-kpi" style="border-top-color:#D97706;"><div class="lbl">المزامنة والسجل</div><div class="val">${{auditLog.length}}</div><div class="sub">${{syncModeLabel}}</div></div>`;
+    <div class="dl-kpi" style="border-top-color:#0D9488;"><div class="lbl">صحة كوم + تليجرام</div><div class="val">${{scItems.length + ypItems.length}}</div><div class="sub">صحة كوم: ${{scItems.length}} | تليجرام: ${{ypItems.length}}</div></div>
+    <div class="dl-kpi" style="border-top-color:#D97706;"><div class="lbl">روشتات Hugging Face</div><div class="val">${{hfItems.length.toLocaleString()}}</div><div class="sub">71.3 MB صور WebP • مُعدّلة: ${{hfEd}}</div></div>
+    <div class="dl-kpi" style="border-top-color:#7C3AED;"><div class="lbl">إجمالي الداتا المجمّعة</div><div class="val">${{cbRecs.length.toLocaleString()}}</div><div class="sub">${{cbDrugs.toLocaleString()}} صنف • ~${{totalImgsMB.toFixed(1)}} MB صور</div></div>
+    <div class="dl-kpi" style="border-top-color:#2563EB;"><div class="lbl">المزامنة والسجل</div><div class="val">${{auditLog.length}}</div><div class="sub">${{syncModeLabel}}</div></div>`;
 
   $('heroMetaChips').innerHTML = `
-    <span class="dl-chip"><i class="fa-regular fa-images"></i> ${{cbRecs.length}} صورة (~${{totalImgsMB.toFixed(1)}} MB)</span>
+    <span class="dl-chip"><i class="fa-regular fa-images"></i> ${{cbRecs.length.toLocaleString()}} صورة (~${{totalImgsMB.toFixed(1)}} MB)</span>
     <span class="dl-chip"><i class="fa-solid fa-pills"></i> ${{cbDrugs.toLocaleString()}} صنف دوائي</span>
     <span class="dl-chip"><i class="fa-solid fa-database"></i> SQLite .sql + JSONL + JSON + CSV + Qwen-VL</span>
-    <span class="dl-chip"><i class="fa-solid fa-user-check"></i> ${{scEd + ypEd}} روشتة معدّلة مدمجة</span>`;
+    <span class="dl-chip"><i class="fa-solid fa-user-check"></i> ${{scEd + ypEd + hfEd}} روشتة معدّلة مدمجة</span>`;
 
   const scJsonBytes = new Blob([JSON.stringify(scRecs)]).size;
   $('metaSehacom').innerHTML = `
@@ -1956,9 +1989,15 @@ function renderDownloadCenter() {{
     <span class="dl-chip fmt">ZIP • JSONL • JSON • CSV • SQL</span>`;
   $('btnZipYp').innerHTML = `<i class="fa-solid fa-file-zipper"></i> ZIP بالصور (~${{(ypImgEst + ypJsonBytes/1048576).toFixed(1)}} MB)`;
 
+  const hfJsonBytes = new Blob([JSON.stringify(hfRecs)]).size;
+  $('metaHf').innerHTML = `
+    <span class="dl-chip"><i class="fa-regular fa-images"></i> ${{hfRecs.length.toLocaleString()}} صورة • ${{hfDrugs.toLocaleString()}} دواء</span>
+    <span class="dl-chip sz"><i class="fa-solid fa-hard-drive"></i> الصور: 71.3 MB | النص: ${{fmtBytes(hfJsonBytes)}}</span>
+    <span class="dl-chip fmt">ZIP • JSONL • JSON • CSV • SQL</span>`;
+
   const cbJsonBytes = new Blob([JSON.stringify(cbRecs)]).size;
   $('metaCombined').innerHTML = `
-    <span class="dl-chip"><i class="fa-solid fa-layer-group"></i> ${{cbRecs.length}} روشتة • ${{cbDrugs.toLocaleString()}} دواء</span>
+    <span class="dl-chip"><i class="fa-solid fa-layer-group"></i> ${{cbRecs.length.toLocaleString()}} روشتة • ${{cbDrugs.toLocaleString()}} دواء</span>
     <span class="dl-chip sz"><i class="fa-solid fa-hard-drive"></i> حجم البيانات النصية: ${{fmtBytes(cbJsonBytes)}}</span>
     <span class="dl-chip fmt">Qwen-VL • JSONL • JSON • CSV • SQL</span>`;
 
@@ -1984,7 +2023,7 @@ function renderDownloadCenter() {{
   $('auditLogWrap').innerHTML = auditLog.length
     ? auditLog.slice(0, 80).map(a => `
         <div style="display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border-bottom:1px solid var(--border);font-size:13px;flex-wrap:wrap;">
-          <div><span class="clbl clbl-edited">${{a.source === 'sehacom' ? 'صحة كوم' : 'تليجرام'}}</span> <b>${{esc(a.rx_id)}}</b> — ${{esc(a.summary)}}</div>
+          <div><span class="clbl clbl-edited">${{a.source === 'sehacom' ? 'صحة كوم' : (a.source === 'huggingface' ? 'Hugging Face' : 'تليجرام')}}</span> <b>${{esc(a.rx_id)}}</b> — ${{esc(a.summary)}}</div>
           <small style="color:var(--muted);direction:ltr;">${{esc((a.timestamp||'').replace('T',' '))}}</small>
         </div>`).join('')
     : '<div style="text-align:center;padding:24px;color:var(--muted);font-weight:700;">لا توجد تعديلات مسجلة بعد</div>';
@@ -2009,9 +2048,10 @@ function buildExportRecords(scope) {{
       if (scope === 'edited_only' && !ed) return;
       const meds = getEffectiveMeds(srcName, it);
       const fname = (it.img || '').split('/').pop();
-      const unifiedRel = srcName === 'sehacom' ? `images/SehaCom/${{fname}}` : `images/YoPharma/${{fname}}`;
+      const unifiedRel = srcName === 'sehacom' ? `images/SehaCom/${{fname}}` : (srcName === 'huggingface' ? `images/HuggingFace/${{fname}}` : `images/YoPharma/${{fname}}`);
+      const srcTag = srcName === 'sehacom' ? 'sehacom_ground_truth' : (srcName === 'huggingface' ? 'huggingface_rosheta' : 'telegram_yopharma');
       out.push({{
-        source: srcName === 'sehacom' ? 'sehacom_ground_truth' : 'telegram_yopharma',
+        source: srcTag,
         rx_id: it.id,
         status: it.st || 'GroundTruth',
         image_file: fname,
@@ -2039,6 +2079,7 @@ function buildExportRecords(scope) {{
   }};
   if (scope === 'sehacom' || scope === 'combined' || scope === 'edited_only') pushSource('sehacom', window.SEHACOM_ITEMS, null);
   if (scope === 'yopharma' || scope === 'combined' || scope === 'edited_only') pushSource('yopharma', window.YOPHARMA_ITEMS, null);
+  if (scope === 'huggingface' || scope === 'combined' || scope === 'edited_only') pushSource('huggingface', window.HF_ITEMS, null);
   if (scope === 'yopharma_done') pushSource('yopharma', window.YOPHARMA_ITEMS, 'Done');
   if (scope === 'yopharma_review') pushSource('yopharma', window.YOPHARMA_ITEMS, 'Review');
   return out;
@@ -2234,6 +2275,7 @@ function importAuditBackup(ev) {{
       if (data.edits) {{
         Object.assign(editsStore.sehacom, data.edits.sehacom || {{}});
         Object.assign(editsStore.yopharma, data.edits.yopharma || {{}});
+        Object.assign(editsStore.huggingface, data.edits.huggingface || {{}});
       }}
       if (Array.isArray(data.audit_log)) auditLog = [...data.audit_log, ...auditLog].slice(0, 500);
       persistLocal();
@@ -2346,6 +2388,6 @@ initServerSync();
 
 
 if __name__ == "__main__":
-    html_out = render_luxury_atlas_html(541, 299, 82795)
+    html_out = render_luxury_atlas_html(541, 299, 82795, 1988)
     (OUT_DIR / "index.html").write_text(html_out, encoding="utf-8")
     print(f"LUXURY_ATLAS_READY | size={round((OUT_DIR/'index.html').stat().st_size/1024, 1)} KB")

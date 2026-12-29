@@ -22,9 +22,9 @@ from typing import Any, Dict
 
 BASE_DIR = Path(__file__).resolve().parent
 LOCAL_DB = BASE_DIR / "atlas_edits.db"
-MEDLINK_DB = Path(r"d:\Pharmacy\MedLink_Labeler\medlink_labels.db")
-SEHACOM_DIR = Path(r"d:\Pharmacy\SehaCom_GroundTruth")
-MEDLINK_DIR = Path(r"d:\Pharmacy\MedLink_Labeler")
+MEDLINK_DIR = Path(r"d:\Pharmacy\Future_Work\MedLink_API_Labeler_App")
+MEDLINK_DB = MEDLINK_DIR / "medlink_labels.db"
+SEHACOM_DIR = Path(r"d:\Pharmacy\MedLink_Final_Dataset\01_Prescriptions_Data")
 
 if str(MEDLINK_DIR) not in sys.path:
     sys.path.insert(0, str(MEDLINK_DIR))
@@ -79,7 +79,7 @@ def load_all_edits() -> Dict[str, Any]:
     init_databases()
     conn = sqlite3.connect(str(LOCAL_DB), timeout=30.0)
     conn.row_factory = sqlite3.Row
-    edits = {"sehacom": {}, "yopharma": {}}
+    edits = {"sehacom": {}, "yopharma": {}, "huggingface": {}}
     for r in conn.execute("SELECT source, rx_id, meds_json, updated_at FROM rx_edits").fetchall():
         src = r["source"]
         if src in edits:

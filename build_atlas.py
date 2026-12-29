@@ -28,9 +28,9 @@ DATA_DIR = OUT_DIR / "data"
 IMG_SC_DIR = OUT_DIR / "images"
 IMG_YP_DIR = OUT_DIR / "images_api"
 
-FINAL_SC_DIR = Path(r"d:\Pharmacy\MedLink_Final_Dataset\01_SehaCom_GroundTruth")
-MEDLINK_DIR = Path(r"d:\Pharmacy\MedLink_Labeler")
-EDA_PARQUET = Path(r"d:\Pharmacy\Final_Master_Database\EDA_COMPLETE_UNIFIED_MASTER_ALL_82K.parquet")
+FINAL_DIR = Path(r"d:\Pharmacy\MedLink_Final_Dataset")
+MEDLINK_DIR = Path(r"d:\Pharmacy\Future_Work\MedLink_API_Labeler_App")
+EDA_PARQUET = Path(r"d:\Pharmacy\MedLink_Final_Dataset\02_EDA_Egyptian_Drug_Database\EDA_COMPLETE_UNIFIED_MASTER_ALL_82K.parquet")
 
 if str(MEDLINK_DIR) not in sys.path:
     sys.path.insert(0, str(MEDLINK_DIR))
@@ -49,11 +49,11 @@ def copy_if_needed(src: Path, dst: Path) -> bool:
 
 
 def build_sehacom_bundle() -> List[Dict[str, Any]]:
-    src_jsonl = FINAL_SC_DIR / "annotations" / "sehacom_all_541.jsonl"
+    src_jsonl = FINAL_DIR / "01_Prescriptions_Data" / "SehaCom_All_541.jsonl"
     records = [json.loads(l) for l in src_jsonl.read_text(encoding="utf-8").splitlines() if l.strip()]
     items = []
     for idx, r in enumerate(records, start=1):
-        copy_if_needed(FINAL_SC_DIR / "images" / r["image_file"], IMG_SC_DIR / r["image_file"])
+        copy_if_needed(FINAL_DIR / "images" / "SehaCom" / r["image_file"], IMG_SC_DIR / r["image_file"])
         meds = []
         for m in r.get("medications", []):
             em = m.get("eda_v2", {}) or {}
@@ -217,8 +217,8 @@ def build_eda_bundle() -> Dict[str, Any]:
     return meta
 
 
-def write_unified_html(sc_cnt: int, sc_drugs: int, yp_cnt: int, yp_drugs: int, eda_total: int) -> None:
-    html_doc = render_luxury_atlas_html(sc_cnt, yp_cnt, eda_total)
+def write_unified_html(sc_cnt: int, sc_drugs: int, yp_cnt: int, yp_drugs: int, eda_total: int, hf_cnt: int = 1988) -> None:
+    html_doc = render_luxury_atlas_html(sc_cnt, yp_cnt, eda_total, hf_cnt)
     (OUT_DIR / "index.html").write_text(html_doc, encoding="utf-8")
 
 
