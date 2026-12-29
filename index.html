@@ -6,6 +6,7 @@
 <title>MedLink Atlas — الأطلس الصيدلي المصري</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230D9488'/%3E%3Cstop offset='100%25' stop-color='%234F46E5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M28 16h8v12h12v8H36v12h-8V36H16v-8h12z' fill='%23ffffff'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <style>
   :root {
     --bg: #EEF3FA;
@@ -444,6 +445,42 @@
   }
   .dl-btn:hover { background: linear-gradient(135deg, #0D9488, #4F46E5); color: #fff; border-color: transparent; }
   .dl-btn.primary { background: linear-gradient(135deg, #0D9488, #4F46E5); color: #fff; border-color: transparent; }
+  .dl-btn.zip { background: linear-gradient(135deg, #0F766E, #2563EB); color: #fff; border-color: transparent; box-shadow: 0 4px 12px rgba(37,99,235,0.22); }
+  .dl-btn.zip:hover { opacity: 0.93; }
+  .dl-btn.qwen { background: linear-gradient(135deg, #7C3AED, #4F46E5); color: #fff; border-color: transparent; }
+
+  .dl-hero {
+    background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 55%, #0F766E 100%);
+    color: #fff; border-radius: 22px; padding: 22px 24px; margin-bottom: 18px;
+    box-shadow: 0 14px 34px rgba(15, 23, 42, 0.22);
+    display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap;
+  }
+  .dl-hero h3 { margin: 0 0 6px 0; font-size: 18.5px; display: flex; align-items: center; gap: 9px; }
+  .dl-hero p { margin: 0 0 12px 0; color: #CBD5E1; font-size: 13.3px; max-width: 680px; }
+  .dl-meta-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .dl-chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 9px; border-radius: 99px; font-size: 11.5px; font-weight: 800;
+    background: var(--soft); border: 1px solid var(--border); color: var(--muted);
+  }
+  .dl-chip.sz { background: rgba(13,148,136,0.12); color: var(--primary-text); border-color: rgba(13,148,136,0.3); }
+  .dl-chip.fmt { background: rgba(79,70,229,0.11); color: var(--indigo); border-color: rgba(79,70,229,0.28); }
+  .dl-hero .dl-chip { background: rgba(255,255,255,0.14); color: #F8FAFC; border-color: rgba(255,255,255,0.22); }
+  .dl-seg { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 11px; }
+  .dl-seg button {
+    border: 1px solid var(--border); background: var(--soft); color: var(--muted);
+    padding: 4.5px 10px; border-radius: 99px; font-family: inherit; font-size: 11.5px; font-weight: 800;
+    cursor: pointer; transition: 0.14s;
+  }
+  .dl-seg button.active { background: var(--indigo); color: #fff; border-color: transparent; }
+  .zip-bar-track {
+    width: 100%; height: 14px; background: var(--soft); border: 1px solid var(--border);
+    border-radius: 99px; overflow: hidden; margin: 12px 0 8px 0;
+  }
+  .zip-bar-fill {
+    height: 100%; width: 0%; background: linear-gradient(90deg, #0D9488, #4F46E5);
+    border-radius: 99px; transition: width 0.15s ease;
+  }
 
   /* ==================== MODALS (EDIT & CONFIRMATION) ==================== */
   .modal-bg {
@@ -823,74 +860,123 @@
 
       <div class="dl-kpis" id="dlKpis"></div>
 
+      <!-- FULL MASTER BUNDLE HERO (ALL 840 IMAGES + ALL FORMATS + SQLITE SQL) -->
+      <div class="dl-hero">
+        <div style="flex:1;min-width:260px;">
+          <h3><i class="fa-solid fa-box-open" style="color:#5EEAD4;"></i> الحزمة الشاملة الكاملة (840 روشتة بالصور + قاعدة البيانات)</h3>
+          <p>ملف ZIP واحد منظم يضم كل صور <b>صحة كوم (541)</b> + <b>تليجرام (299)</b> في <code>images/</code> + ملفات <code>JSONL / JSON / CSV Excel / Qwen-VL</code> + ملف قاعدة بيانات <code>SQLite (.sql)</code> شامل أحدث تعديلات الصيادلة من Supabase!</p>
+          <div class="dl-meta-row" id="heroMetaChips"></div>
+        </div>
+        <div class="dl-btns" style="flex-direction:column;min-width:225px;">
+          <button class="dl-btn zip" style="padding:11px 16px;justify-content:center;font-size:13.5px;" onclick="dlZipBundle('combined')">
+            <i class="fa-solid fa-file-zipper"></i> تحميل الحزمة الكاملة ZIP (~44 MB)
+          </button>
+          <button class="dl-btn" style="background:rgba(255,255,255,0.14);color:#fff;border-color:rgba(255,255,255,0.24);justify-content:center;" onclick="dlDataset('combined','sql')">
+            <i class="fa-solid fa-database"></i> قاعدة البيانات SQLite (.sql) فقط
+          </button>
+        </div>
+      </div>
+
       <div class="dl-grid">
+        <!-- 1. SehaCom -->
         <div class="dl-card">
           <div>
             <h3><i class="fa-solid fa-file-prescription" style="color:#0D9488;"></i> روشتات صحة كوم (محدّثة)</h3>
-            <p>تشمل كل الـ 541 روشتة بالتعديلات الجديدة + حفظ المرجع الأصلي `original_raw`.</p>
+            <p>تشمل كل الـ 541 روشتة المحلولة صيدلانيًا بالتعديلات الجديدة + حفظ <code>original_raw</code>.</p>
+            <div class="dl-meta-row" id="metaSehacom"></div>
           </div>
           <div class="dl-btns">
+            <button class="dl-btn zip" onclick="dlZipBundle('sehacom')"><i class="fa-solid fa-file-zipper"></i> ZIP بالصور (~17 MB)</button>
             <button class="dl-btn primary" onclick="dlDataset('sehacom','jsonl')"><i class="fa-solid fa-download"></i> JSONL</button>
             <button class="dl-btn" onclick="dlDataset('sehacom','json')"><i class="fa-solid fa-code"></i> JSON</button>
-            <button class="dl-btn" onclick="dlDataset('sehacom','csv')"><i class="fa-solid fa-file-excel"></i> CSV (Excel)</button>
+            <button class="dl-btn" onclick="dlDataset('sehacom','csv')"><i class="fa-solid fa-file-excel"></i> CSV</button>
+            <button class="dl-btn" onclick="dlDataset('sehacom','sql')"><i class="fa-solid fa-database"></i> SQL</button>
           </div>
         </div>
 
+        <!-- 2. Telegram / YoPharma with Status Filter -->
         <div class="dl-card">
           <div>
-            <h3><i class="fa-brands fa-telegram" style="color:#2563EB;"></i> روشتات تليجرام (محدّثة)</h3>
-            <p>تشمل كل الـ 299 روشتة بالتعديلات والجرعات والتخصصات + حفظ `original_raw` بدون مساس.</p>
+            <h3><i class="fa-brands fa-telegram" style="color:#2563EB;"></i> روشتات تليجرام (حسب الحالة)</h3>
+            <p>اختر الحالة المطلوبة وحمّل الصور والبيانات بالتعديلات والجرعات والتخصصات.</p>
+            <div class="dl-seg">
+              <button id="ypStAll" class="active" onclick="setDlYpMode('all')">الكل (299)</button>
+              <button id="ypStDone" onclick="setDlYpMode('Done')">دقيقة فقط Done</button>
+              <button id="ypStRev" onclick="setDlYpMode('Review')">للمراجعة Review</button>
+            </div>
+            <div class="dl-meta-row" id="metaYopharma"></div>
           </div>
           <div class="dl-btns">
-            <button class="dl-btn primary" onclick="dlDataset('yopharma','jsonl')"><i class="fa-solid fa-download"></i> JSONL</button>
-            <button class="dl-btn" onclick="dlDataset('yopharma','json')"><i class="fa-solid fa-code"></i> JSON</button>
-            <button class="dl-btn" onclick="dlDataset('yopharma','csv')"><i class="fa-solid fa-file-excel"></i> CSV (Excel)</button>
+            <button class="dl-btn zip" id="btnZipYp" onclick="dlZipBundle(getYpScope())"><i class="fa-solid fa-file-zipper"></i> ZIP بالصور</button>
+            <button class="dl-btn primary" onclick="dlDataset(getYpScope(),'jsonl')"><i class="fa-solid fa-download"></i> JSONL</button>
+            <button class="dl-btn" onclick="dlDataset(getYpScope(),'json')"><i class="fa-solid fa-code"></i> JSON</button>
+            <button class="dl-btn" onclick="dlDataset(getYpScope(),'csv')"><i class="fa-solid fa-file-excel"></i> CSV</button>
+            <button class="dl-btn" onclick="dlDataset(getYpScope(),'sql')"><i class="fa-solid fa-database"></i> SQL</button>
           </div>
         </div>
 
+        <!-- 3. Combined AI / Training Exports -->
         <div class="dl-card">
           <div>
-            <h3><i class="fa-solid fa-layer-group" style="color:#4F46E5;"></i> الداتا المجمّعة الكاملة (للتدريب)</h3>
-            <p>دمج `صحة كوم + تليجرام` في ملف واحد منظّم ومُحدّث جاهز فورًا لتدريب Qwen أو التحليل.</p>
+            <h3><i class="fa-solid fa-robot" style="color:#7C3AED;"></i> داتا التدريب المجمّعة (840 روشتة)</h3>
+            <p>دمج صحة كوم + تليجرام بصيغ جاهزة للتدريب (Qwen2.5-VL Chat Messages + JSONL + CSV + SQL).</p>
+            <div class="dl-meta-row" id="metaCombined"></div>
           </div>
           <div class="dl-btns">
-            <button class="dl-btn primary" onclick="dlDataset('combined','jsonl')"><i class="fa-solid fa-download"></i> Combined JSONL</button>
-            <button class="dl-btn" onclick="dlDataset('combined','csv')"><i class="fa-solid fa-file-excel"></i> Combined CSV</button>
+            <button class="dl-btn qwen" onclick="dlDataset('combined','qwen')"><i class="fa-solid fa-wand-magic-sparkles"></i> Qwen-VL JSONL</button>
+            <button class="dl-btn primary" onclick="dlDataset('combined','jsonl')"><i class="fa-solid fa-download"></i> JSONL</button>
+            <button class="dl-btn" onclick="dlDataset('combined','json')"><i class="fa-solid fa-code"></i> JSON</button>
+            <button class="dl-btn" onclick="dlDataset('combined','csv')"><i class="fa-solid fa-file-excel"></i> CSV</button>
+            <button class="dl-btn" onclick="dlDataset('combined','sql')"><i class="fa-solid fa-database"></i> SQL</button>
           </div>
         </div>
 
+        <!-- 4. Pharmacist Edited Only -->
         <div class="dl-card">
           <div>
-            <h3><i class="fa-solid fa-user-check" style="color:#7C3AED;"></i> الروشتات المُعدّلة والمُراجعة فقط</h3>
-            <p>يصدّر فقط الروشتات اللي عدّلتها أو أضفت/حذفت فيها أصناف عشان تراجعها أو ترفعها لوحدها.</p>
+            <h3><i class="fa-solid fa-user-check" style="color:#0D9488;"></i> الروشتات المُعدّلة صيدلانيًا فقط</h3>
+            <p>يصدّر فقط الروشتات اللي عدّلتها أو أضفت/حذفت فيها أصناف (بصورها أو بدون صور).</p>
+            <div class="dl-meta-row" id="metaEdited"></div>
           </div>
           <div class="dl-btns">
-            <button class="dl-btn primary" onclick="dlDataset('edited_only','jsonl')"><i class="fa-solid fa-download"></i> Edited JSONL</button>
-            <button class="dl-btn" onclick="dlDataset('edited_only','csv')"><i class="fa-solid fa-file-excel"></i> Edited CSV</button>
+            <button class="dl-btn zip" onclick="dlZipBundle('edited_only')"><i class="fa-solid fa-file-zipper"></i> ZIP بالصور</button>
+            <button class="dl-btn primary" onclick="dlDataset('edited_only','jsonl')"><i class="fa-solid fa-download"></i> JSONL</button>
+            <button class="dl-btn" onclick="dlDataset('edited_only','csv')"><i class="fa-solid fa-file-excel"></i> CSV</button>
+            <button class="dl-btn" onclick="dlDataset('edited_only','sql')"><i class="fa-solid fa-database"></i> SQL</button>
           </div>
         </div>
 
+        <!-- 5. Official EDA Master Database -->
         <div class="dl-card">
           <div>
             <h3><i class="fa-solid fa-database" style="color:#0F766E;"></i> قاعدة هيئة الدواء المصرية (82,795)</h3>
-            <p>نسخة كاملة من الـ 82,795 مستحضر مسجل بأسعارهم والمواد الفعالة والشركات.</p>
+            <p>اختار القاعدة الكاملة أو الأدوية البشرية المتداولة فقط بصيغ Excel و JSON و SQLite.</p>
+            <div class="dl-seg">
+              <button id="edaDlAll" class="active" onclick="setDlEdaMode('all')">الكل (82,795)</button>
+              <button id="edaDlHuman" onclick="setDlEdaMode('human_mkt')">البشري المتداول فقط</button>
+            </div>
+            <div class="dl-meta-row" id="metaEda"></div>
           </div>
           <div class="dl-btns">
-            <button class="dl-btn primary" onclick="dlEda('csv')"><i class="fa-solid fa-file-excel"></i> EDA CSV (Excel)</button>
-            <button class="dl-btn" onclick="dlEda('json')"><i class="fa-solid fa-code"></i> EDA JSON</button>
+            <button class="dl-btn primary" onclick="dlEda('csv')"><i class="fa-solid fa-file-excel"></i> CSV (Excel)</button>
+            <button class="dl-btn" onclick="dlEda('json')"><i class="fa-solid fa-code"></i> JSON</button>
+            <button class="dl-btn" onclick="dlEda('sql')"><i class="fa-solid fa-database"></i> SQLite (.sql)</button>
           </div>
         </div>
 
+        <!-- 6. Audit Log Backup / Import / Sync -->
         <div class="dl-card">
           <div>
-            <h3><i class="fa-solid fa-clock-rotate-left" style="color:#D97706;"></i> سجل التعديلات (نسخ احتياطي / استيراد)</h3>
-            <p>صدّر ملف التعديلات لدمجه على جهاز تاني أو استورد ملف تعديلات من صيدلي آخر بضغطة زر.</p>
+            <h3><i class="fa-solid fa-clock-rotate-left" style="color:#D97706;"></i> سجل التعديلات والمزامنة السحابية</h3>
+            <p>صدّر نسخة احتياطية من التعديلات، استورد تعديلات صيدلي آخر، أو اسحب آخر تحديثات Supabase الآن.</p>
+            <div class="dl-meta-row" id="metaAudit"></div>
           </div>
           <div class="dl-btns">
-            <button class="dl-btn primary" onclick="exportAuditBackup()"><i class="fa-solid fa-file-export"></i> تصدير التعديلات JSON</button>
+            <button class="dl-btn primary" onclick="exportAuditBackup()"><i class="fa-solid fa-file-export"></i> تصدير JSON</button>
             <label class="dl-btn" style="cursor:pointer;"><i class="fa-solid fa-file-import"></i> استيراد JSON
               <input type="file" accept=".json" style="display:none;" onchange="importAuditBackup(event)">
             </label>
+            <button class="dl-btn" onclick="initServerSync().then(() => { renderDownloadCenter(); toast('تم تحديث التعديلات من السحابة'); })"><i class="fa-solid fa-rotate"></i> مزامنة الآن</button>
           </div>
         </div>
       </div>
@@ -959,6 +1045,23 @@
     <div class="modal-foot">
       <button class="soft-btn" onclick="closeConfirmModal()">تراجع</button>
       <button id="confirmOkBtn" class="pill active" onclick="executeConfirmedAction()"><i class="fa-solid fa-check-double"></i> نعم، متأكد</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== ZIP PACKAGING PROGRESS MODAL ==================== -->
+<div id="zipModal" class="modal-bg">
+  <div class="modal-box" style="max-width:460px;">
+    <div class="modal-head">
+      <h3><i class="fa-solid fa-file-zipper"></i> جاري تجهيز وضغط الحزمة (ZIP)</h3>
+    </div>
+    <div class="modal-body">
+      <div id="zipStatus" style="font-size:14px;font-weight:800;">جاري تجميع الصور وملفات قاعدة البيانات...</div>
+      <div class="zip-bar-track"><div id="zipBar" class="zip-bar-fill"></div></div>
+      <div id="zipSub" style="font-size:12.5px;color:var(--muted);font-weight:700;direction:ltr;text-align:center;">0%</div>
+    </div>
+    <div class="modal-foot">
+      <button class="soft-btn" onclick="cancelZipPack()"><i class="fa-solid fa-xmark"></i> إلغاء</button>
     </div>
   </div>
 </div>
@@ -1754,14 +1857,107 @@ function lockPortal() {
   toast('تم قفل مركز التحميل');
 }
 
+let dlYpMode = 'all';   // 'all' | 'Done' | 'Review'
+let dlEdaMode = 'all';  // 'all' | 'human_mkt'
+let zipCancelled = false;
+
+function getYpScope() {
+  return dlYpMode === 'all' ? 'yopharma' : ('yopharma_' + dlYpMode.toLowerCase());
+}
+function setDlYpMode(m) {
+  dlYpMode = m;
+  $('ypStAll').classList.toggle('active', m === 'all');
+  $('ypStDone').classList.toggle('active', m === 'Done');
+  $('ypStRev').classList.toggle('active', m === 'Review');
+  renderDownloadCenter();
+}
+function setDlEdaMode(m) {
+  dlEdaMode = m;
+  $('edaDlAll').classList.toggle('active', m === 'all');
+  $('edaDlHuman').classList.toggle('active', m === 'human_mkt');
+  renderDownloadCenter();
+}
+function fmtBytes(b) {
+  if (b >= 1048576) return (b / 1048576).toFixed(1) + ' MB';
+  return Math.max(1, Math.round(b / 1024)) + ' KB';
+}
+function estImgMB(recs) {
+  let mb = 0;
+  recs.forEach(r => { mb += r.source === 'sehacom_ground_truth' ? 0.0311 : 0.0869; });
+  return mb;
+}
+
 function renderDownloadCenter() {
+  const scItems = window.SEHACOM_ITEMS || [];
+  const ypItems = window.YOPHARMA_ITEMS || [];
+  const edaRows = window.EDA_ROWS || [];
   const scEd = Object.keys(editsStore.sehacom || {}).length;
   const ypEd = Object.keys(editsStore.yopharma || {}).length;
+  const ypDoneCnt = ypItems.filter(x => x.st === 'Done').length;
+  const ypRevCnt = ypItems.length - ypDoneCnt;
+
+  $('ypStDone').textContent = `دقيقة فقط (${ypDoneCnt})`;
+  $('ypStRev').textContent = `للمراجعة (${ypRevCnt})`;
+
+  const scRecs = buildExportRecords('sehacom');
+  const ypRecs = buildExportRecords(getYpScope());
+  const cbRecs = buildExportRecords('combined');
+  const edRecs = buildExportRecords('edited_only');
+  const scDrugs = scRecs.reduce((s, r) => s + r.medications_count, 0);
+  const ypDrugs = ypRecs.reduce((s, r) => s + r.medications_count, 0);
+  const cbDrugs = cbRecs.reduce((s, r) => s + r.medications_count, 0);
+  const totalImgsMB = estImgMB(cbRecs);
+
   $('dlKpis').innerHTML = `
-    <div class="dl-kpi" style="border-top-color:#0D9488;"><div class="lbl">روشتات صحة كوم</div><div class="val">${(window.SEHACOM_ITEMS||[]).length}</div><div class="sub">مُعدّلة صيدلانيًا: ${scEd}</div></div>
-    <div class="dl-kpi" style="border-top-color:#2563EB;"><div class="lbl">روشتات تليجرام</div><div class="val">${(window.YOPHARMA_ITEMS||[]).length}</div><div class="sub">مُعدّلة صيدلانيًا: ${ypEd}</div></div>
-    <div class="dl-kpi" style="border-top-color:#7C3AED;"><div class="lbl">سجل عمليات التعديل</div><div class="val">${auditLog.length}</div><div class="sub">${syncModeLabel}</div></div>
-    <div class="dl-kpi" style="border-top-color:#D97706;"><div class="lbl">قاعدة هيئة الدواء</div><div class="val">${(window.EDA_ROWS||[]).length.toLocaleString()}</div><div class="sub">جاهزة للتصدير CSV / JSON</div></div>`;
+    <div class="dl-kpi" style="border-top-color:#0D9488;"><div class="lbl">روشتات صحة كوم</div><div class="val">${scItems.length}</div><div class="sub">16.8 MB صور • مُعدّلة: ${scEd}</div></div>
+    <div class="dl-kpi" style="border-top-color:#2563EB;"><div class="lbl">روشتات تليجرام</div><div class="val">${ypItems.length}</div><div class="sub">26.0 MB صور • دقيقة: ${ypDoneCnt} | مراجعة: ${ypRevCnt}</div></div>
+    <div class="dl-kpi" style="border-top-color:#7C3AED;"><div class="lbl">إجمالي الداتا المجمّعة</div><div class="val">${cbRecs.length}</div><div class="sub">${cbDrugs.toLocaleString()} صنف • ~${totalImgsMB.toFixed(1)} MB صور</div></div>
+    <div class="dl-kpi" style="border-top-color:#D97706;"><div class="lbl">المزامنة والسجل</div><div class="val">${auditLog.length}</div><div class="sub">${syncModeLabel}</div></div>`;
+
+  $('heroMetaChips').innerHTML = `
+    <span class="dl-chip"><i class="fa-regular fa-images"></i> ${cbRecs.length} صورة (~${totalImgsMB.toFixed(1)} MB)</span>
+    <span class="dl-chip"><i class="fa-solid fa-pills"></i> ${cbDrugs.toLocaleString()} صنف دوائي</span>
+    <span class="dl-chip"><i class="fa-solid fa-database"></i> SQLite .sql + JSONL + JSON + CSV + Qwen-VL</span>
+    <span class="dl-chip"><i class="fa-solid fa-user-check"></i> ${scEd + ypEd} روشتة معدّلة مدمجة</span>`;
+
+  const scJsonBytes = new Blob([JSON.stringify(scRecs)]).size;
+  $('metaSehacom').innerHTML = `
+    <span class="dl-chip"><i class="fa-regular fa-images"></i> ${scRecs.length} صورة • ${scDrugs.toLocaleString()} دواء</span>
+    <span class="dl-chip sz"><i class="fa-solid fa-hard-drive"></i> الصور: 16.8 MB | النص: ${fmtBytes(scJsonBytes)}</span>
+    <span class="dl-chip fmt">ZIP • JSONL • JSON • CSV • SQL</span>`;
+
+  const ypImgEst = estImgMB(ypRecs);
+  const ypJsonBytes = new Blob([JSON.stringify(ypRecs)]).size;
+  $('metaYopharma').innerHTML = `
+    <span class="dl-chip"><i class="fa-regular fa-images"></i> ${ypRecs.length} صورة • ${ypDrugs.toLocaleString()} دواء</span>
+    <span class="dl-chip sz"><i class="fa-solid fa-hard-drive"></i> الصور: ~${ypImgEst.toFixed(1)} MB | النص: ${fmtBytes(ypJsonBytes)}</span>
+    <span class="dl-chip fmt">ZIP • JSONL • JSON • CSV • SQL</span>`;
+  $('btnZipYp').innerHTML = `<i class="fa-solid fa-file-zipper"></i> ZIP بالصور (~${(ypImgEst + ypJsonBytes/1048576).toFixed(1)} MB)`;
+
+  const cbJsonBytes = new Blob([JSON.stringify(cbRecs)]).size;
+  $('metaCombined').innerHTML = `
+    <span class="dl-chip"><i class="fa-solid fa-layer-group"></i> ${cbRecs.length} روشتة • ${cbDrugs.toLocaleString()} دواء</span>
+    <span class="dl-chip sz"><i class="fa-solid fa-hard-drive"></i> حجم البيانات النصية: ${fmtBytes(cbJsonBytes)}</span>
+    <span class="dl-chip fmt">Qwen-VL • JSONL • JSON • CSV • SQL</span>`;
+
+  const edImgEst = estImgMB(edRecs);
+  $('metaEdited').innerHTML = `
+    <span class="dl-chip"><i class="fa-solid fa-user-check"></i> ${edRecs.length} روشتة مُعدّلة</span>
+    <span class="dl-chip sz"><i class="fa-solid fa-hard-drive"></i> الحجم التقديري بالصور: ~${edImgEst.toFixed(1)} MB</span>
+    <span class="dl-chip fmt">ZIP • JSONL • CSV • SQL</span>`;
+
+  const edaHumanCnt = edaRows.filter(r => r[6] === 0 && r[7] === 1).length;
+  const edaCntShow = dlEdaMode === 'all' ? edaRows.length : edaHumanCnt;
+  const edaSizeShow = dlEdaMode === 'all' ? '~16.5 MB CSV / ~26 MB JSON' : '~1.9 MB CSV / ~3.1 MB JSON';
+  $('metaEda').innerHTML = `
+    <span class="dl-chip"><i class="fa-solid fa-pills"></i> ${edaCntShow.toLocaleString()} مستحضر</span>
+    <span class="dl-chip sz"><i class="fa-solid fa-hard-drive"></i> ${edaSizeShow}</span>
+    <span class="dl-chip fmt">CSV Excel • JSON • SQLite .sql</span>`;
+
+  const auditBytes = new Blob([JSON.stringify({ edits: editsStore, audit_log: auditLog })]).size;
+  $('metaAudit').innerHTML = `
+    <span class="dl-chip"><i class="fa-solid fa-list-check"></i> ${auditLog.length} عملية مسجلة</span>
+    <span class="dl-chip sz"><i class="fa-solid fa-hard-drive"></i> ${fmtBytes(auditBytes)}</span>`;
 
   $('auditLogWrap').innerHTML = auditLog.length
     ? auditLog.slice(0, 80).map(a => `
@@ -1773,27 +1969,35 @@ function renderDownloadCenter() {
 }
 
 function triggerDownload(filename, content, mime) {
-  const blob = new Blob([content], { type: mime });
+  const blob = content instanceof Blob ? content : new Blob([content], { type: mime });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url; a.download = filename;
   document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  setTimeout(() => URL.revokeObjectURL(url), 2500);
   toast(`تم بدء تحميل: ${filename}`);
 }
 
 function buildExportRecords(scope) {
   const out = [];
-  const pushSource = (srcName, list) => {
+  const pushSource = (srcName, list, statusFilter) => {
     (list || []).forEach(it => {
+      if (statusFilter && it.st !== statusFilter) return;
       const ed = isItemEdited(srcName, it.id);
       if (scope === 'edited_only' && !ed) return;
       const meds = getEffectiveMeds(srcName, it);
+      const fname = (it.img || '').split('/').pop();
+      const unifiedRel = srcName === 'sehacom' ? `images/SehaCom/${fname}` : `images/YoPharma/${fname}`;
       out.push({
         source: srcName === 'sehacom' ? 'sehacom_ground_truth' : 'telegram_yopharma',
         rx_id: it.id,
-        image_rel_path: it.img,
+        status: it.st || 'GroundTruth',
+        image_file: fname,
+        image_rel_path: unifiedRel,
+        web_img_url: it.img,
         specialty: it.sp || '',
+        image_quality: it.q || '',
+        confidence_pct: it.cf ?? null,
         edited_by_pharmacist: ed,
         edited_at: ed ? (editsStore[srcName][it.id].updated_at || '') : '',
         original_raw_untouched: it.raw || '',
@@ -1811,8 +2015,10 @@ function buildExportRecords(scope) {
       });
     });
   };
-  if (scope === 'sehacom' || scope === 'combined' || scope === 'edited_only') pushSource('sehacom', window.SEHACOM_ITEMS);
-  if (scope === 'yopharma' || scope === 'combined' || scope === 'edited_only') pushSource('yopharma', window.YOPHARMA_ITEMS);
+  if (scope === 'sehacom' || scope === 'combined' || scope === 'edited_only') pushSource('sehacom', window.SEHACOM_ITEMS, null);
+  if (scope === 'yopharma' || scope === 'combined' || scope === 'edited_only') pushSource('yopharma', window.YOPHARMA_ITEMS, null);
+  if (scope === 'yopharma_done') pushSource('yopharma', window.YOPHARMA_ITEMS, 'Done');
+  if (scope === 'yopharma_review') pushSource('yopharma', window.YOPHARMA_ITEMS, 'Review');
   return out;
 }
 
@@ -1820,42 +2026,173 @@ function csvCell(v) {
   const s = String(v == null ? '' : v).replace(/"/g, '""');
   return `"${s}"`;
 }
+function sqlStr(v) {
+  if (v == null) return 'NULL';
+  return "'" + String(v).replace(/'/g, "''") + "'";
+}
+
+function buildCsvText(recs) {
+  const header = ['Source','Rx_ID','Status','Image_Path','Specialty','Edited_By_Pharmacist','Meds_Count','Medications_Text','EDA_Matched_Names','Original_Raw'].join(',');
+  const lines = recs.map(r => [
+    r.source, r.rx_id, r.status, r.image_rel_path, r.specialty, r.edited_by_pharmacist ? 'Yes' : 'No',
+    r.medications_count,
+    r.medications.map(m => `${m.name} ${m.strength} (${m.form})${m.frequency_ar ? ' - ' + m.frequency_ar : ''}`.trim()).join(' | '),
+    r.medications.map(m => `${m.eda_trade_name || m.name} [${m.eda_status || 'unmatched'}]`).join(' | '),
+    r.original_raw_untouched
+  ].map(csvCell).join(','));
+  return '\uFEFF' + [header, ...lines].join('\r\n');
+}
+
+function buildQwenJsonl(recs) {
+  return recs.map(r => JSON.stringify({
+    id: r.rx_id,
+    source: r.source,
+    images: [r.image_rel_path],
+    messages: [
+      { role: 'user', content: '<image>\nاقرأ الروشتة الطبية المصرية واستخرج الأدوية والتركيزات والأشكال الدوائية والجرعات بدقة في صيغة JSON.' },
+      { role: 'assistant', content: JSON.stringify({ specialty: r.specialty, medications: r.medications }, null, 0) }
+    ]
+  })).join('\n') + '\n';
+}
+
+function buildSqlDump(recs) {
+  const lines = [
+    '-- MedLink AI Prescriptions SQLite Database Dump',
+    `-- Generated: ${new Date().toISOString()} | Records: ${recs.length}`,
+    'PRAGMA foreign_keys=OFF;',
+    'BEGIN TRANSACTION;',
+    'CREATE TABLE IF NOT EXISTS prescriptions (rx_id TEXT PRIMARY KEY, source TEXT, status TEXT, image_rel_path TEXT, specialty TEXT, image_quality TEXT, confidence_pct REAL, edited_by_pharmacist INTEGER, edited_at TEXT, medications_count INTEGER, original_raw_untouched TEXT, medications_json TEXT);',
+    'CREATE TABLE IF NOT EXISTS medications (id INTEGER PRIMARY KEY AUTOINCREMENT, rx_id TEXT, name TEXT, strength TEXT, form TEXT, frequency_ar TEXT, active_ingredient TEXT, eda_status TEXT, eda_trade_name TEXT, eda_price_egp REAL);',
+    'CREATE TABLE IF NOT EXISTS edit_audit_log (id INTEGER PRIMARY KEY AUTOINCREMENT, timestamp TEXT, source TEXT, rx_id TEXT, action TEXT, summary TEXT);',
+  ];
+  recs.forEach(r => {
+    lines.push(`INSERT OR REPLACE INTO prescriptions VALUES (${sqlStr(r.rx_id)},${sqlStr(r.source)},${sqlStr(r.status)},${sqlStr(r.image_rel_path)},${sqlStr(r.specialty)},${sqlStr(r.image_quality)},${r.confidence_pct == null ? 'NULL' : Number(r.confidence_pct)},${r.edited_by_pharmacist ? 1 : 0},${sqlStr(r.edited_at)},${r.medications_count},${sqlStr(r.original_raw_untouched)},${sqlStr(JSON.stringify(r.medications))});`);
+    r.medications.forEach(m => {
+      lines.push(`INSERT INTO medications (rx_id,name,strength,form,frequency_ar,active_ingredient,eda_status,eda_trade_name,eda_price_egp) VALUES (${sqlStr(r.rx_id)},${sqlStr(m.name)},${sqlStr(m.strength)},${sqlStr(m.form)},${sqlStr(m.frequency_ar)},${sqlStr(m.active_ingredient)},${sqlStr(m.eda_status)},${sqlStr(m.eda_trade_name)},${m.eda_price_egp == null ? 'NULL' : Number(m.eda_price_egp)});`);
+    });
+  });
+  (auditLog || []).forEach(a => {
+    lines.push(`INSERT INTO edit_audit_log (timestamp,source,rx_id,action,summary) VALUES (${sqlStr(a.timestamp)},${sqlStr(a.source)},${sqlStr(a.rx_id)},${sqlStr(a.action)},${sqlStr(a.summary)});`);
+  });
+  lines.push('COMMIT;');
+  return lines.join('\n') + '\n';
+}
 
 function dlDataset(scope, fmt) {
   const recs = buildExportRecords(scope);
   if (!recs.length) { toast('لا توجد بيانات متاحة لهذا الاختيار'); return; }
   const stamp = new Date().toISOString().slice(0, 10);
+  const cleanRecs = recs.map(({ web_img_url, ...rest }) => rest);
   if (fmt === 'jsonl') {
-    const txt = recs.map(r => JSON.stringify(r)).join('\n') + '\n';
-    triggerDownload(`medlink_${scope}_${stamp}.jsonl`, txt, 'application/x-ndjson;charset=utf-8');
+    triggerDownload(`medlink_${scope}_${stamp}.jsonl`, cleanRecs.map(r => JSON.stringify(r)).join('\n') + '\n', 'application/x-ndjson;charset=utf-8');
   } else if (fmt === 'json') {
-    triggerDownload(`medlink_${scope}_${stamp}.json`, JSON.stringify(recs, null, 2), 'application/json;charset=utf-8');
+    triggerDownload(`medlink_${scope}_${stamp}.json`, JSON.stringify(cleanRecs, null, 2), 'application/json;charset=utf-8');
   } else if (fmt === 'csv') {
-    const header = ['Source','Rx_ID','Image_Path','Specialty','Edited_By_Pharmacist','Meds_Count','Medications_Text','Original_Raw'].join(',');
-    const lines = recs.map(r => [
-      r.source, r.rx_id, r.image_rel_path, r.specialty, r.edited_by_pharmacist ? 'Yes' : 'No',
-      r.medications_count,
-      r.medications.map(m => `${m.name} ${m.strength} (${m.form})${m.frequency_ar ? ' - ' + m.frequency_ar : ''}`.trim()).join(' | '),
-      r.original_raw_untouched
-    ].map(csvCell).join(','));
-    triggerDownload(`medlink_${scope}_${stamp}.csv`, '\uFEFF' + [header, ...lines].join('\r\n'), 'text/csv;charset=utf-8');
+    triggerDownload(`medlink_${scope}_${stamp}.csv`, buildCsvText(cleanRecs), 'text/csv;charset=utf-8');
+  } else if (fmt === 'qwen') {
+    triggerDownload(`medlink_${scope}_qwen_vl_${stamp}.jsonl`, buildQwenJsonl(cleanRecs), 'application/x-ndjson;charset=utf-8');
+  } else if (fmt === 'sql') {
+    triggerDownload(`medlink_${scope}_sqlite_${stamp}.sql`, buildSqlDump(cleanRecs), 'application/sql;charset=utf-8');
   }
 }
 
+function cancelZipPack() {
+  zipCancelled = true;
+  $('zipModal').classList.remove('open');
+  toast('تم إلغاء تجهيز الـ ZIP');
+}
+
+async function dlZipBundle(scope) {
+  if (typeof JSZip === 'undefined') {
+    toast('مكتبة ضغط ZIP تحتاج اتصالاً بالإنترنت — يمكنك تحميل JSONL/CSV/SQL أوفلاين فورًا');
+    return;
+  }
+  const recs = buildExportRecords(scope);
+  if (!recs.length) { toast('لا توجد روشتات متاحة لهذا الاختيار'); return; }
+
+  zipCancelled = false;
+  $('zipModal').classList.add('open');
+  $('zipBar').style.width = '2%';
+  $('zipStatus').textContent = `جاري تجميع ${recs.length} صورة وملفات قاعدة البيانات...`;
+  $('zipSub').textContent = `0 / ${recs.length} images`;
+
+  const zip = new JSZip();
+  const cleanRecs = recs.map(({ web_img_url, ...rest }) => rest);
+  const stamp = new Date().toISOString().slice(0, 10);
+
+  // Add all annotation formats + SQLite SQL dump + README
+  zip.file(`annotations/medlink_${scope}.jsonl`, cleanRecs.map(r => JSON.stringify(r)).join('\n') + '\n');
+  zip.file(`annotations/medlink_${scope}.json`, JSON.stringify(cleanRecs, null, 2));
+  zip.file(`annotations/medlink_${scope}_excel.csv`, buildCsvText(cleanRecs));
+  zip.file(`annotations/medlink_${scope}_qwen_vl.jsonl`, buildQwenJsonl(cleanRecs));
+  zip.file(`database/medlink_${scope}_sqlite.sql`, buildSqlDump(cleanRecs));
+  zip.file('README.txt',
+    `MedLink AI Dataset Bundle (${scope})\nGenerated: ${new Date().toISOString()}\nTotal Prescriptions: ${recs.length}\n\nStructure:\n- images/SehaCom/ & images/YoPharma/\n- annotations/ (JSONL, JSON, CSV Excel UTF-8, Qwen-VL Chat JSONL)\n- database/medlink_${scope}_sqlite.sql (Import via: sqlite3 medlink.db < medlink_${scope}_sqlite.sql)\n`
+  );
+
+  // Fetch images in fast parallel batches of 12
+  let done = 0, failed = 0, bytesLoaded = 0;
+  const CONC = 12;
+  for (let i = 0; i < recs.length; i += CONC) {
+    if (zipCancelled) return;
+    const chunk = recs.slice(i, i + CONC);
+    await Promise.all(chunk.map(async r => {
+      try {
+        const resp = await fetch(r.web_img_url);
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        const buf = await resp.arrayBuffer();
+        bytesLoaded += buf.byteLength;
+        zip.file(r.image_rel_path, buf, { binary: true });
+      } catch (e) {
+        failed++;
+      } finally {
+        done++;
+      }
+    }));
+    const p = Math.round((done / recs.length) * 85);
+    $('zipBar').style.width = p + '%';
+    $('zipSub').textContent = `${done} / ${recs.length} images (${fmtBytes(bytesLoaded)}${failed ? ' • failed: ' + failed : ''})`;
+  }
+
+  if (zipCancelled) return;
+  $('zipStatus').textContent = 'جاري إنشاء ملف الـ ZIP النهائي...';
+  const blob = await zip.generateAsync({ type: 'blob', compression: 'STORE' }, meta => {
+    $('zipBar').style.width = (85 + Math.round(meta.percent * 0.15)) + '%';
+  });
+
+  if (zipCancelled) return;
+  $('zipModal').classList.remove('open');
+  triggerDownload(`MedLink_${scope}_${recs.length}Rx_${stamp}.zip`, blob, 'application/zip');
+}
+
 function dlEda(fmt) {
-  const rows = window.EDA_ROWS || [];
+  const allRows = window.EDA_ROWS || [];
+  const rows = dlEdaMode === 'human_mkt' ? allRows.filter(r => r[6] === 0 && r[7] === 1) : allRows;
   const cats = (window.EDA_META && window.EDA_META.categories) || [];
   const stamp = new Date().toISOString().slice(0, 10);
+  const tag = dlEdaMode === 'human_mkt' ? 'human_marketed' : 'all_82k';
   if (fmt === 'json') {
     const objs = rows.map(r => ({
       trade_name: r[0], arabic_name: r[1], active_ingredients: r[2], dosage_form: r[3],
       strength: r[4], price_egp: r[5], category: cats[r[6]] ? cats[r[6]].ar : '', marketed: r[7] === 1, company: r[8]
     }));
-    triggerDownload(`eda_egypt_82k_${stamp}.json`, JSON.stringify(objs), 'application/json;charset=utf-8');
+    triggerDownload(`eda_egypt_${tag}_${stamp}.json`, JSON.stringify(objs), 'application/json;charset=utf-8');
+  } else if (fmt === 'sql') {
+    const lines = [
+      `-- Egyptian Drug Authority (EDA) SQLite Dump (${rows.length} products)`,
+      'BEGIN TRANSACTION;',
+      'CREATE TABLE IF NOT EXISTS eda_drugs (id INTEGER PRIMARY KEY AUTOINCREMENT, trade_name TEXT, arabic_name TEXT, active_ingredients TEXT, dosage_form TEXT, strength TEXT, price_egp REAL, category TEXT, marketed INTEGER, company TEXT);'
+    ];
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i];
+      lines.push(`INSERT INTO eda_drugs (trade_name,arabic_name,active_ingredients,dosage_form,strength,price_egp,category,marketed,company) VALUES (${sqlStr(r[0])},${sqlStr(r[1])},${sqlStr(r[2])},${sqlStr(r[3])},${sqlStr(r[4])},${r[5] == null ? 'NULL' : Number(r[5])},${sqlStr(cats[r[6]] ? cats[r[6]].ar : '')},${r[7] === 1 ? 1 : 0},${sqlStr(r[8])});`);
+    }
+    lines.push('COMMIT;');
+    triggerDownload(`eda_egypt_${tag}_sqlite_${stamp}.sql`, lines.join('\n') + '\n', 'application/sql;charset=utf-8');
   } else {
     const hdr = ['Trade_Name','Arabic_Name','Active_Ingredients','Dosage_Form','Strength','Price_EGP','Category','Marketed','Company'].join(',');
     const lines = rows.map(r => [r[0], r[1], r[2], r[3], r[4], r[5] ?? '', cats[r[6]] ? cats[r[6]].ar : '', r[7] === 1 ? 'Yes' : 'No', r[8]].map(csvCell).join(','));
-    triggerDownload(`eda_egypt_82k_${stamp}.csv`, '\uFEFF' + [hdr, ...lines].join('\r\n'), 'text/csv;charset=utf-8');
+    triggerDownload(`eda_egypt_${tag}_${stamp}.csv`, '\uFEFF' + [hdr, ...lines].join('\r\n'), 'text/csv;charset=utf-8');
   }
 }
 
