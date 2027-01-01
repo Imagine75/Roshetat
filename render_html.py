@@ -313,30 +313,35 @@ def render_luxury_atlas_html(sc_cnt: int, yp_cnt: int, eda_total: int, hf_cnt: i
   .med-title-wrap {{ display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }}
   /* Drug Box Thumbnail replacing index number inside Rx cards */
   .med-thumb-wrap {{
-    position: relative; width: 62px; height: 62px; flex-shrink: 0;
-    border-radius: 13px; background: #FFFFFF; border: 1.5px solid var(--border);
-    display: grid; place-items: center; overflow: visible; box-shadow: 0 4px 12px rgba(15,23,42,0.07);
+    position: relative; width: 62px; height: 62px; min-width: 62px; min-height: 62px; max-width: 62px; max-height: 62px;
+    flex-shrink: 0; border-radius: 13px; background: #FFFFFF; border: 1.5px solid var(--border);
+    overflow: visible; box-shadow: 0 4px 12px rgba(15,23,42,0.07);
   }}
   body.dark .med-thumb-wrap {{ background: #0E172A; }}
+  .med-thumb-inner {{
+    width: 100%; height: 100%; border-radius: 11px; overflow: hidden;
+    display: flex; align-items: center; justify-content: center; padding: 3px;
+  }}
   .med-thumb-img {{
-    width: 100%; height: 100%; object-fit: contain; padding: 3px;
-    border-radius: 12px; cursor: zoom-in; display: block;
+    max-width: 100%; max-height: 100%; width: auto; height: auto;
+    object-fit: contain; border-radius: 8px; cursor: zoom-in; display: block;
   }}
   .med-thumb-fallback {{
-    width: 100%; height: 100%; border-radius: 12px;
+    width: 100%; height: 100%; border-radius: 11px;
     background: linear-gradient(135deg, rgba(13,148,136,0.14), rgba(79,70,229,0.14));
     color: var(--primary); display: grid; place-items: center; font-size: 22px;
   }}
   .med-num-badge {{
-    position: absolute; top: -7px; right: -7px; min-width: 22px; height: 22px; padding: 0 5px;
+    position: absolute; top: -7px; right: -7px; z-index: 2; min-width: 22px; height: 22px; padding: 0 5px;
     border-radius: 99px; background: linear-gradient(135deg, #0D9488, #4F46E5);
     color: #fff; font-weight: 800; font-size: 11px; display: grid; place-items: center;
     box-shadow: 0 2px 8px rgba(79,70,229,0.35); border: 2px solid var(--card);
   }}
   .eda-thumb-cell {{ display: flex; align-items: center; gap: 11px; }}
   .eda-thumb {{
-    width: 46px; height: 46px; border-radius: 10px; background: #FFFFFF;
-    border: 1px solid var(--border); object-fit: contain; padding: 2px; flex-shrink: 0; cursor: zoom-in;
+    width: 46px; height: 46px; min-width: 46px; max-width: 46px; max-height: 46px;
+    border-radius: 10px; background: #FFFFFF; border: 1px solid var(--border);
+    object-fit: contain; padding: 2px; flex-shrink: 0; cursor: zoom-in; overflow: hidden; display: block;
   }}
   body.dark .eda-thumb {{ background: #0E172A; }}
   .eda-thumb-ph {{
@@ -1906,10 +1911,10 @@ function renderFocus() {{
       : `this.outerHTML='<div class=med-thumb-fallback><i class=\\'fa-solid fa-capsules\\'></i></div>'`;
     const thumbHtml = boxSrc
       ? `<div class="med-thumb-wrap">
-           <img class="med-thumb-img" src="${{boxEsc}}" referrerpolicy="no-referrer" loading="lazy" alt="${{esc(d.n)}}" onclick="openBoxLb(this.src)" onerror="${{onErrJs}}">
+           <div class="med-thumb-inner"><img class="med-thumb-img" src="${{boxEsc}}" referrerpolicy="no-referrer" loading="lazy" alt="${{esc(d.n)}}" onclick="openBoxLb(this.src)" onerror="${{onErrJs}}"></div>
            <span class="med-num-badge">#${{k + 1}}</span>
          </div>`
-      : `<div class="med-thumb-wrap">${{fallbackIco}}<span class="med-num-badge">#${{k + 1}}</span></div>`;
+      : `<div class="med-thumb-wrap"><div class="med-thumb-inner">${{fallbackIco}}</div><span class="med-num-badge">#${{k + 1}}</span></div>`;
 
     return `
       <div class="med-card ${{cardCls}}" style="animation-delay:${{Math.min(k * 50, 300)}}ms;">
