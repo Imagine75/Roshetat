@@ -1401,12 +1401,12 @@ def render_luxury_atlas_html(sc_cnt: int, yp_cnt: int, eda_total: int, hf_cnt: i
 <div id="lb" onclick="closeLb()"><img id="lbImg" src=""></div>
 <div id="toast" class="toast"></div>
 
-<script src="data/sehacom_data.js?v=20270101_5"></script>
-<script src="data/yopharma_api_data.js?v=20270101_5"></script>
-<script src="data/hf_data.js?v=20270101_5"></script>
-<script src="data/eda_master_data.js?v=20270101_5"></script>
-<script defer src="data/otc_store_data.js?v=20270101_5"></script>
-<script src="data/supabase_config.js?v=20270101_5"></script>
+<script src="data/sehacom_data.js?v=20270101_6"></script>
+<script src="data/yopharma_api_data.js?v=20270101_6"></script>
+<script src="data/hf_data.js?v=20270101_6"></script>
+<script src="data/eda_master_data.js?v=20270101_6"></script>
+<script defer src="data/otc_store_data.js?v=20270101_6"></script>
+<script src="data/supabase_config.js?v=20270101_6"></script>
 <script>
 /* Compact Pure-JS SHA-256 (works 100% offline on file:/// as well as http://!) */
 function sha256Hex(str) {{
