@@ -1172,33 +1172,6 @@ def render_luxury_atlas_html(sc_cnt: int, yp_cnt: int, eda_total: int, hf_cnt: i
           </div>
         </div>
 
-        <!-- ORIGINAL QUALITY TRAINING PACKAGES (GITHUB RELEASES — DIRECT HIGH-SPEED CDN) -->
-        <div class="dl-card" style="margin-bottom:16px;border:1.5px solid rgba(245,158,11,0.45);background:linear-gradient(135deg,rgba(245,158,11,0.06),rgba(79,70,229,0.06));">
-          <div>
-            <h3><i class="fa-solid fa-fire" style="color:#EA580C;"></i> حزم الجودة الأصلية الخام للتدريب (Original RAW — GitHub Releases)</h3>
-            <p>مخصّصة لتدريب موديلات الـ AI (مثل <b>Qwen-VL</b>) بأعلى دقة أصلية 100% بدون ضغط WebP، وبسرعة تحميل مباشرة فائقة من سيرفر GitHub (بينما يعرض الموقع نسخة WebP الخفيفة للتصفح السريع).</p>
-            <div class="dl-meta-row">
-              <span class="dl-chip"><i class="fa-solid fa-bolt"></i> تحميل مباشر فوري بدون ضغط بالمتصفح</span>
-              <span class="dl-chip sz"><i class="fa-solid fa-hard-drive"></i> إجمالي الخام الكامل: ~938.6 MB</span>
-              <span class="dl-chip fmt">Original PNG/JPG • All 30,518 DrugBoxes • Parquet + CSV</span>
-            </div>
-          </div>
-          <div class="dl-btns">
-            <a class="dl-btn" style="background:linear-gradient(135deg,#EA580C,#D97706);color:#fff;border:none;text-decoration:none;" href="https://github.com/Imagine75/Roshetat/releases/download/v1.0-original-data/MedLink_HuggingFace_RAW_Original_1988.zip" target="_blank" rel="noopener">
-              <i class="fa-solid fa-graduation-cap"></i> روشتات Hugging Face الخام الأصلية (1,988 • 412.9 MB)
-            </a>
-            <a class="dl-btn zip" style="text-decoration:none;" href="https://github.com/Imagine75/Roshetat/releases/download/v1.0-original-data/MedLink_DrugBoxes_ALL_30518.zip" target="_blank" rel="noopener">
-              <i class="fa-solid fa-boxes-stacked"></i> كل صور علب الأدوية كاملة (30,518 علبة • 456.1 MB)
-            </a>
-            <a class="dl-btn primary" style="text-decoration:none;" href="https://github.com/Imagine75/Roshetat/releases/download/v1.0-original-data/MedLink_Rx_SehaCom_YoPharma_Original_840.zip" target="_blank" rel="noopener">
-              <i class="fa-solid fa-file-prescription"></i> صحة كوم + تليجرام الأصلية (840 روشتة • 42.9 MB)
-            </a>
-            <a class="dl-btn" style="text-decoration:none;" href="https://github.com/Imagine75/Roshetat/releases/download/v1.0-original-data/MedLink_ALL_Databases_Complete.zip" target="_blank" rel="noopener">
-              <i class="fa-solid fa-database"></i> كل قواعد البيانات Parquet + CSV (26.7 MB)
-            </a>
-          </div>
-        </div>
-
         <div class="dl-grid">
           <div class="dl-card">
             <div>
@@ -1222,15 +1195,14 @@ def render_luxury_atlas_html(sc_cnt: int, yp_cnt: int, eda_total: int, hf_cnt: i
 
           <div class="dl-card">
             <div>
-              <h3><i class="fa-solid fa-images" style="color:#0D9488;"></i> حزمة صور علب الأدوية (30,518 صورة مستضافة بالكامل!)</h3>
-              <p>تم رفع <b>كل الـ 30,518 صورة علبة دواء (448.6 MB)</b> مباشرة على الموقع — تقدر تحمّل علب الروشتات (~2,500) فورًا أو كل الـ 30,518 علبة في ZIP واحد!</p>
+              <h3><i class="fa-solid fa-images" style="color:#0D9488;"></i> حزمة صور علب الأدوية (30,521 صورة مستضافة بالكامل!)</h3>
+              <p>تم رفع <b>كل الـ 30,521 صورة علبة دواء (448.7 MB)</b> مباشرة على الموقع — حمّل علب الروشتات (~2,500) مع أو بدون كتالوج OTC، أو جدول روابط كل الصور!</p>
               <div class="dl-meta-row" id="metaDrugBoxes"></div>
             </div>
             <div class="dl-btns">
-              <a class="dl-btn img-zip" style="text-decoration:none;" href="https://github.com/Imagine75/Roshetat/releases/download/v1.0-original-data/MedLink_DrugBoxes_ALL_30518.zip" target="_blank" rel="noopener"><i class="fa-solid fa-boxes-stacked"></i> كل الـ 30,518 علبة ZIP (456.1 MB)</a>
               <button class="dl-btn zip" onclick="dlDrugBoxesZip(false)"><i class="fa-solid fa-file-zipper"></i> علب الروشتات فقط ZIP (~37 MB)</button>
-              <button class="dl-btn" onclick="dlDrugBoxesZip(true)"><i class="fa-solid fa-box-open"></i> علب الروشتات + كتالوج OTC (~49 MB)</button>
-              <button class="dl-btn" onclick="dlDrugBoxLinksCsv()"><i class="fa-solid fa-file-excel"></i> جدول روابط 30,737 صورة CSV (~3.8 MB)</button>
+              <button class="dl-btn img-zip" onclick="dlDrugBoxesZip(true)"><i class="fa-solid fa-box-open"></i> علب الروشتات + كتالوج OTC (~49 MB)</button>
+              <button class="dl-btn" onclick="dlDrugBoxLinksCsv()"><i class="fa-solid fa-file-excel"></i> جدول روابط 30,771 صورة CSV (~3.8 MB)</button>
             </div>
           </div>
 
@@ -1312,9 +1284,8 @@ def render_luxury_atlas_html(sc_cnt: int, yp_cnt: int, eda_total: int, hf_cnt: i
             <div>
               <div class="dl-group-lbl"><i class="fa-solid fa-file-zipper"></i> تحميل بالصور (ZIP):</div>
               <div class="dl-btns" style="margin-bottom:8px;">
-                <a class="dl-btn" style="background:linear-gradient(135deg,#EA580C,#D97706);color:#fff;border:none;text-decoration:none;" href="https://github.com/Imagine75/Roshetat/releases/download/v1.0-original-data/MedLink_HuggingFace_RAW_Original_1988.zip" target="_blank" rel="noopener"><i class="fa-solid fa-graduation-cap"></i> الجودة الأصلية الخام للتدريب (412.9 MB)</a>
-                <button class="dl-btn zip" onclick="dlZipBundle('huggingface', false)"><i class="fa-solid fa-box-open"></i> WebP + Excel + DB (~73.7 MB)</button>
-                <button class="dl-btn img-zip" onclick="dlZipBundle('huggingface', true)"><i class="fa-regular fa-images"></i> صور WebP فقط (~71.3 MB)</button>
+                <button class="dl-btn zip" onclick="dlZipBundle('huggingface', false)"><i class="fa-solid fa-box-open"></i> كامل (صور WebP + Excel + DB • ~73.7 MB)</button>
+                <button class="dl-btn img-zip" onclick="dlZipBundle('huggingface', true)"><i class="fa-regular fa-images"></i> صور WebP فقط ZIP (~71.3 MB)</button>
               </div>
               <div class="dl-group-lbl"><i class="fa-solid fa-table"></i> ملفات البيانات فقط:</div>
               <div class="dl-btns">
@@ -1479,12 +1450,12 @@ def render_luxury_atlas_html(sc_cnt: int, yp_cnt: int, eda_total: int, hf_cnt: i
 <div id="lb" onclick="closeLb()"><img id="lbImg" src=""></div>
 <div id="toast" class="toast"></div>
 
-<script src="data/sehacom_data.js?v=20270101_16"></script>
-<script src="data/yopharma_api_data.js?v=20270101_16"></script>
-<script src="data/hf_data.js?v=20270101_16"></script>
-<script src="data/eda_master_data.js?v=20270101_16"></script>
-<script defer src="data/otc_store_data.js?v=20270101_16"></script>
-<script src="data/supabase_config.js?v=20270101_16"></script>
+<script src="data/sehacom_data.js?v=20270102_1"></script>
+<script src="data/yopharma_api_data.js?v=20270102_1"></script>
+<script src="data/hf_data.js?v=20270102_1"></script>
+<script src="data/eda_master_data.js?v=20270102_1"></script>
+<script defer src="data/otc_store_data.js?v=20270102_1"></script>
+<script src="data/supabase_config.js?v=20270102_1"></script>
 <script>
 /* Compact Pure-JS SHA-256 (works 100% offline on file:/// as well as http://!) */
 function sha256Hex(str) {{
