@@ -1053,14 +1053,14 @@ def render_luxury_atlas_html(sc_cnt: int, yp_cnt: int, eda_total: int, hf_cnt: i
     </div>
   </section>
 
-  <!-- ==================== EDA DATABASE TABLE (ACTIVE 18,655 + LAZY FULL 82,795) ==================== -->
+  <!-- ==================== EDA DATABASE TABLE (UNIFIED 82,795 WITH INSTANT 3-TAB FILTER) ==================== -->
   <section id="edaSec" class="hidden">
     <div class="eda-scope-bar">
-      <button id="edaScopeActive" class="eda-scope-btn active" onclick="setEdaScope('active')">
-        <i class="fa-solid fa-bolt"></i> النشط بالسوق فقط <span class="eda-scope-cnt">{eda_total:,}</span>
+      <button id="edaScopeAll" class="eda-scope-btn active" onclick="setEdaScope('all')">
+        <i class="fa-solid fa-building-columns"></i> السجل الكامل لهيئة الدواء <span class="eda-scope-cnt">{eda_total:,}</span>
       </button>
-      <button id="edaScopeAll" class="eda-scope-btn" onclick="setEdaScope('all')">
-        <i class="fa-solid fa-building-columns"></i> السجل الكامل لهيئة الدواء <span class="eda-scope-cnt">82,795</span>
+      <button id="edaScopeActive" class="eda-scope-btn" onclick="setEdaScope('active')">
+        <i class="fa-solid fa-bolt"></i> النشط بالسوق فقط <span class="eda-scope-cnt">18,655</span>
       </button>
       <button id="edaScopeArch" class="eda-scope-btn" onclick="setEdaScope('archive')">
         <i class="fa-solid fa-box-archive"></i> الأرشيف غير النشط فقط <span class="eda-scope-cnt">64,140</span>
@@ -1077,7 +1077,7 @@ def render_luxury_atlas_html(sc_cnt: int, yp_cnt: int, eda_total: int, hf_cnt: i
         <button id="ecHuman" class="pill" onclick="setEdaCat(0)"><i class="fa-solid fa-pills"></i> أدوية بشرية</button>
         <button id="ecMedOther" class="pill" onclick="setEdaCat(-2)"><i class="fa-solid fa-leaf"></i> بيولوجي وعشبي</button>
         <button id="ecCosm" class="pill" onclick="setEdaCat(5)"><i class="fa-solid fa-wand-magic-sparkles"></i> تجميل</button>
-        <button id="ecVet" class="pill hidden" onclick="setEdaCat(-3)"><i class="fa-solid fa-paw"></i> بيطري ومبيدات</button>
+        <button id="ecVet" class="pill" onclick="setEdaCat(-3)"><i class="fa-solid fa-paw"></i> بيطري ومبيدات</button>
         <button id="ecPrice" class="pill" onclick="togglePriceSort()"><i class="fa-solid fa-arrow-up-short-wide"></i> الأرخص أولاً</button>
         <button id="ecMkt" class="pill" onclick="toggleMktOnly()"><i class="fa-solid fa-circle-check"></i> المتداول فقط</button>
       </div>
@@ -1437,12 +1437,12 @@ def render_luxury_atlas_html(sc_cnt: int, yp_cnt: int, eda_total: int, hf_cnt: i
 <div id="lb" onclick="closeLb()"><img id="lbImg" src=""></div>
 <div id="toast" class="toast"></div>
 
-<script src="data/sehacom_data.js?v=20270101_7"></script>
-<script src="data/yopharma_api_data.js?v=20270101_7"></script>
-<script src="data/hf_data.js?v=20270101_7"></script>
-<script src="data/eda_master_data.js?v=20270101_7"></script>
-<script defer src="data/otc_store_data.js?v=20270101_7"></script>
-<script src="data/supabase_config.js?v=20270101_7"></script>
+<script src="data/sehacom_data.js?v=20270101_8"></script>
+<script src="data/yopharma_api_data.js?v=20270101_8"></script>
+<script src="data/hf_data.js?v=20270101_8"></script>
+<script src="data/eda_master_data.js?v=20270101_8"></script>
+<script defer src="data/otc_store_data.js?v=20270101_8"></script>
+<script src="data/supabase_config.js?v=20270101_8"></script>
 <script>
 /* Compact Pure-JS SHA-256 (works 100% offline on file:/// as well as http://!) */
 function sha256Hex(str) {{
@@ -1521,7 +1521,7 @@ let rxList = [], rxIdx = 0, gPage = 0;
 const G_PER = 18;
 let sc = 1, dg = 0, panX = 0, panY = 0, panMode = false;
 
-let edaCat = -1, edaMkt = false, edaPriceAsc = false, edaScope = 'active', edaArchLoading = false;
+let edaCat = -1, edaMkt = false, edaPriceAsc = false, edaScope = 'all';
 let edaList = [], ePage = 0, eTimer = null;
 const E_PER = 35;
 
@@ -2176,32 +2176,16 @@ function renderGrid() {{
 }}
 function renderRx() {{ if (rxMode === 'focus') renderFocus(); else renderGrid(); }}
 
-/* ==================== EDA DATABASE TABLE ==================== */
-function loadEdaArchiveOnce(cb) {{
-  if (Array.isArray(window.EDA_ARCHIVE_ROWS)) {{ cb(); return; }}
-  if (edaArchLoading) return;
-  edaArchLoading = true;
-  $('edaStat').innerHTML = `<i class="fa-solid fa-spinner fa-spin" style="color:var(--indigo);"></i> جاري تحميل الأرشيف الكامل (64,140 سجل) لأول مرة فقط...`;
-  const s = document.createElement('script');
-  s.src = 'data/eda_archive_data.js?v=20270101_7';
-  s.onload = () => {{ edaArchLoading = false; toast('تم تحميل السجل الكامل لهيئة الدواء (82,795) بنجاح!'); cb(); }};
-  s.onerror = () => {{ edaArchLoading = false; toast('تعذر تحميل ملف الأرشيف — جرب مرة أخرى'); setEdaScope('active'); }};
-  document.body.appendChild(s);
-}}
-
+/* ==================== EDA DATABASE TABLE (UNIFIED SINGLE-FILE 82,795) ==================== */
 function setEdaScope(scope) {{
   edaScope = scope;
-  $('edaScopeActive').classList.toggle('active', scope === 'active');
   $('edaScopeAll').classList.toggle('active', scope === 'all');
+  $('edaScopeActive').classList.toggle('active', scope === 'active');
   $('edaScopeArch').classList.toggle('active', scope === 'archive');
   $('ecVet').classList.toggle('hidden', scope === 'active');
   if (scope === 'active' && edaCat === -3) {{ edaCat = -1; updateEdaPills(); }}
   if (scope === 'archive' && edaMkt) {{ edaMkt = false; $('ecMkt').classList.remove('active'); }}
-  if (scope !== 'active' && !Array.isArray(window.EDA_ARCHIVE_ROWS)) {{
-    loadEdaArchiveOnce(() => searchEda());
-  }} else {{
-    searchEda();
-  }}
+  searchEda();
 }}
 
 function setEdaCat(c) {{ edaCat = c; updateEdaPills(); searchEda(); }}
@@ -2216,20 +2200,14 @@ function togglePriceSort() {{ edaPriceAsc = !edaPriceAsc; $('ecPrice').classList
 function toggleMktOnly() {{ edaMkt = !edaMkt; $('ecMkt').classList.toggle('active', edaMkt); searchEda(); }}
 function debouncedEda() {{ clearTimeout(eTimer); eTimer = setTimeout(searchEda, 160); }}
 
-function getActiveEdaSourceRows() {{
-  const act = window.EDA_ROWS || [];
-  const arch = window.EDA_ARCHIVE_ROWS || [];
-  if (edaScope === 'archive') return arch;
-  if (edaScope === 'all') return act.concat(arch);
-  return act;
-}}
-
 function searchEda() {{
-  const rows = getActiveEdaSourceRows();
+  const rows = window.EDA_ROWS || [];
   const q = ($('edaQ').value || '').toLowerCase().trim();
   const out = [];
   for (let i = 0; i < rows.length; i++) {{
     const r = rows[i];
+    if (edaScope === 'active' && r[7] === 0) continue;
+    if (edaScope === 'archive' && r[7] !== 0) continue;
     if (edaCat === -2) {{ if (r[6] < 1 || r[6] > 4) continue; }}
     else if (edaCat === -3) {{ if (r[6] !== 6 && r[6] !== 7) continue; }}
     else if (edaCat !== -1 && r[6] !== edaCat) continue;
@@ -2239,7 +2217,7 @@ function searchEda() {{
   }}
   if (edaPriceAsc) out.sort((a, b) => (a[5] == null ? 1e9 : a[5]) - (b[5] == null ? 1e9 : b[5]));
   edaList = out; ePage = 0;
-  const scopeLbl = edaScope === 'active' ? 'القاعدة النشطة بالسوق' : (edaScope === 'all' ? 'السجل الكامل لهيئة الدواء (نشط + أرشيف)' : 'الأرشيف غير النشط فقط');
+  const scopeLbl = edaScope === 'all' ? 'السجل الكامل لهيئة الدواء' : (edaScope === 'active' ? 'القاعدة النشطة بالسوق فقط' : 'الأرشيف غير النشط فقط');
   $('edaStat').innerHTML = `<i class="fa-solid fa-database" style="color:var(--primary);"></i> عرض <b>${{edaList.length.toLocaleString()}}</b> مستحضر من <b>${{scopeLbl}}</b>`;
   renderEda();
 }}
