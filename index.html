@@ -420,6 +420,30 @@
   .clbl-exact  { background: #DCFCE7; color: #15803D; border: 1px solid #86EFAC; }
   .clbl-market { background: #E0F2FE; color: #0369A1; border: 1px solid #7DD3FC; }
   .clbl-fuzzy  { background: #FEF3C7; color: #B45309; border: 1px solid #FDE68A; }
+  .clbl-arch   { background: #F1F5F9; color: #475569; border: 1px solid #CBD5E1; }
+  body.dark .clbl-arch { background: rgba(148,163,184,0.18); color: #CBD5E1; border-color: rgba(148,163,184,0.35); }
+
+  /* Rx Curation Action Bar (Ready / Unclear / Archive / Note) */
+  .cur-bar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 7px;
+    padding: 10px 16px; background: var(--soft); border-bottom: 1px solid var(--border);
+  }
+  .cur-lbl { font-size: 12px; font-weight: 800; color: var(--muted); margin-left: 4px; display: inline-flex; align-items: center; gap: 5px; }
+  .cur-btn {
+    border: 1.5px solid var(--border); background: var(--card); color: var(--text);
+    padding: 6px 11px; border-radius: 10px; font-family: inherit; font-size: 12.2px;
+    font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    transition: all .16s;
+  }
+  .cur-btn:hover { transform: translateY(-1px); border-color: var(--indigo); }
+  .cur-btn.act-ready { background: #10B981; color: #fff; border-color: #059669; box-shadow: 0 4px 12px rgba(16,185,129,0.28); }
+  .cur-btn.act-unclear { background: #F59E0B; color: #fff; border-color: #D97706; box-shadow: 0 4px 12px rgba(245,158,11,0.28); }
+  .cur-btn.act-archived { background: #E11D48; color: #fff; border-color: #BE123C; box-shadow: 0 4px 12px rgba(225,29,72,0.26); }
+  .cur-note-chip {
+    font-size: 11.8px; font-weight: 700; color: var(--muted); background: var(--soft-2);
+    padding: 4px 10px; border-radius: 99px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .g-card.is-archived { opacity: 0.62; border: 1.5px dashed #F43F5E; }
   .clbl-active { background: #E0E7FF; color: #4338CA; border: 1px solid #C7D2FE; }
   .clbl-unm    { background: #FFE4E6; color: #BE123C; border: 1px solid #FECDD3; }
   .clbl-str    { background: #E0F2FE; color: #0369A1; border: 1px solid #BAE6FD; }
@@ -929,6 +953,10 @@
         <button id="fAll" class="pill active" onclick="setSubFilter('all')"><i class="fa-solid fa-layer-group"></i> الكل</button>
         <button id="fDone" class="pill hidden" onclick="setSubFilter('Done')"><i class="fa-solid fa-circle-check"></i> دقيقة</button>
         <button id="fRev" class="pill hidden" onclick="setSubFilter('Review')"><i class="fa-solid fa-clock"></i> مراجعة</button>
+        <button id="fCurActive" class="pill" onclick="setCurFilter('active_only')" title="إخفاء الروشتات المؤرشفة"><i class="fa-solid fa-filter"></i> بدون المؤرشفة</button>
+        <button id="fCurReady" class="pill" onclick="setCurFilter('ready')"><i class="fa-solid fa-circle-check" style="color:#10B981;"></i> جاهزة <span id="cntCurReady">0</span></button>
+        <button id="fCurUnclear" class="pill" onclick="setCurFilter('unclear')"><i class="fa-solid fa-triangle-exclamation" style="color:#F59E0B;"></i> غير واضحة <span id="cntCurUnclear">0</span></button>
+        <button id="fCurArch" class="pill" onclick="setCurFilter('archived')"><i class="fa-solid fa-box-archive" style="color:#E11D48;"></i> مؤرشفة <span id="cntCurArch">0</span></button>
         <button id="fEdited" class="pill" onclick="toggleEditedOnly()"><i class="fa-solid fa-user-check"></i> المُعدّلة</button>
         <button id="fFav" class="pill" onclick="toggleFavOnly()"><i class="fa-solid fa-star"></i> المفضلة</button>
         <button id="btnViewToggle" class="pill" onclick="toggleRxMode()"><i class="fa-solid fa-grip"></i> عرض الكل</button>
@@ -966,6 +994,7 @@
             <i class="fa-solid fa-clipboard-check" style="color:var(--primary);"></i>
             <span id="rxCode">SC_0001</span>
             <span id="rxBadge" class="clbl clbl-dose"></span>
+            <span id="rxCurBadge" class="clbl hidden"></span>
             <span id="rxEditedTag" class="clbl clbl-edited hidden"><i class="fa-solid fa-user-check"></i> مُعدّلة</span>
           </div>
           <div class="ans-actions">
@@ -973,6 +1002,15 @@
             <button id="btnStar" class="soft-btn" onclick="toggleStar()"><i class="fa-regular fa-star"></i></button>
             <button class="soft-btn" title="نسخ الحل" onclick="copyAns()"><i class="fa-regular fa-copy"></i></button>
           </div>
+        </div>
+
+        <div id="rxCurBar" class="cur-bar">
+          <span class="cur-lbl"><i class="fa-solid fa-tags"></i> حالة الروشتة:</span>
+          <button id="btnCurReady" class="cur-btn" onclick="toggleRxCuration('ready')"><i class="fa-solid fa-circle-check"></i> جاهزة للتدريب</button>
+          <button id="btnCurUnclear" class="cur-btn" onclick="toggleRxCuration('unclear')"><i class="fa-solid fa-triangle-exclamation"></i> غير واضحة</button>
+          <button id="btnCurArch" class="cur-btn" onclick="toggleRxCuration('archived')"><i class="fa-solid fa-box-archive"></i> أرشفة / استبعاد</button>
+          <button id="btnCurNote" class="cur-btn" onclick="editRxCurationNote()" title="إضافة ملاحظة أو سبب الأرشفة"><i class="fa-regular fa-note-sticky"></i> ملاحظة</button>
+          <span id="rxCurNoteTxt" class="cur-note-chip hidden"></span>
         </div>
 
         <div class="ans-body">
@@ -1147,6 +1185,32 @@
             <button class="dl-btn" style="background:rgba(255,255,255,0.14);color:#fff;border:1px solid rgba(255,255,255,0.28);padding:10px 14px;justify-content:center;font-size:12.8px;" onclick="dlZipBundle('combined', true)">
               <i class="fa-regular fa-images"></i> صور الروشتات فقط (2,828 صورة • ~114 MB)
             </button>
+          </div>
+        </div>
+
+        <!-- CURATION-BASED SMART EXPORT CARD (FINAL CLEAN / READY / UNCLEAR / ARCHIVED / PENDING / ALL) -->
+        <div class="dl-card" style="margin-bottom:16px;border:1.5px solid rgba(16,185,129,0.40);background:linear-gradient(135deg,rgba(16,185,129,0.05),rgba(79,70,229,0.05));">
+          <div>
+            <h3><i class="fa-solid fa-filter-circle-dollar" style="color:#059669;"></i> تحميل الروشتات حسب حالة الفرز والمراجعة (متزامن مع Supabase)</h3>
+            <p>اختار المجموعة اللي عايز تحمّلها بالظبط — سواء <b>النهائية النظيفة (بدون المؤرشفة)</b>، أو <b>الجاهزة للتدريب فقط</b>، أو <b>غير الواضحة للمراجعة</b>، أو <b>المؤرشفة</b>، أو <b>غير المفروزة بعد</b> — مع إظهار العدد والحجم قبل التحميل!</p>
+            <div class="dl-seg" style="margin-top:8px;">
+              <button id="dlCurClean" class="active" onclick="setDlCurMode('clean_final')">🏆 النهائية النظيفة (بدون المؤرشفة)</button>
+              <button id="dlCurReady" onclick="setDlCurMode('curation_ready')">✅ الجاهزة للتدريب فقط</button>
+              <button id="dlCurUnclear" onclick="setDlCurMode('curation_unclear')">⚠️ غير الواضحة فقط</button>
+              <button id="dlCurArch" onclick="setDlCurMode('curation_archived')">📦 المؤرشفة فقط</button>
+              <button id="dlCurPend" onclick="setDlCurMode('curation_pending')">⏳ قيد الفرز</button>
+              <button id="dlCurAll" onclick="setDlCurMode('combined')">📚 الكل (شامل المؤرشفة)</button>
+            </div>
+            <div class="dl-meta-row" id="metaCurationDl"></div>
+          </div>
+          <div class="dl-btns">
+            <button class="dl-btn zip" id="btnZipCurFull" onclick="dlZipBundle(dlCurMode, false)"><i class="fa-solid fa-box-open"></i> صور + Excel + DB (ZIP)</button>
+            <button class="dl-btn img-zip" id="btnZipCurImg" onclick="dlZipBundle(dlCurMode, true)"><i class="fa-regular fa-images"></i> صور فقط (ZIP)</button>
+            <button class="dl-btn qwen" onclick="dlDataset(dlCurMode,'qwen')"><i class="fa-solid fa-wand-magic-sparkles"></i> Qwen-VL</button>
+            <button class="dl-btn primary" onclick="dlDataset(dlCurMode,'csv')"><i class="fa-solid fa-file-excel"></i> Excel CSV</button>
+            <button class="dl-btn" onclick="dlDataset(dlCurMode,'jsonl')">JSONL</button>
+            <button class="dl-btn" onclick="dlDataset(dlCurMode,'json')">JSON</button>
+            <button class="dl-btn" onclick="dlDataset(dlCurMode,'sql')">SQLite .sql</button>
           </div>
         </div>
 
@@ -1428,12 +1492,12 @@
 <div id="lb" onclick="closeLb()"><img id="lbImg" src=""></div>
 <div id="toast" class="toast"></div>
 
-<script src="data/sehacom_data.js?v=20270102_2"></script>
-<script src="data/yopharma_api_data.js?v=20270102_2"></script>
-<script src="data/hf_data.js?v=20270102_2"></script>
-<script src="data/eda_master_data.js?v=20270102_2"></script>
-<script defer src="data/otc_store_data.js?v=20270102_2"></script>
-<script src="data/supabase_config.js?v=20270102_2"></script>
+<script src="data/sehacom_data.js?v=20270102_3"></script>
+<script src="data/yopharma_api_data.js?v=20270102_3"></script>
+<script src="data/hf_data.js?v=20270102_3"></script>
+<script src="data/eda_master_data.js?v=20270102_3"></script>
+<script defer src="data/otc_store_data.js?v=20270102_3"></script>
+<script src="data/supabase_config.js?v=20270102_3"></script>
 <script>
 /* Compact Pure-JS SHA-256 (works 100% offline on file:/// as well as http://!) */
 function sha256Hex(str) {
@@ -1489,10 +1553,12 @@ const LS_FAV = 'medlink_atlas_favs_v1';
 const LS_DARK = 'medlink_atlas_dark_v2';
 const LS_EDITS = 'medlink_atlas_edits_v2';
 const LS_AUDIT = 'medlink_atlas_audit_v2';
+const LS_CURATION = 'medlink_atlas_curation_v1';
 
 let tab = 'sehacom';
 let rxMode = 'focus';
 let subFilter = 'all';
+let curFilter = 'all'; // 'all' | 'active_only' | 'ready' | 'unclear' | 'archived'
 let favOnly = false;
 let editedOnly = false;
 let quiz = false, revealed = false;
@@ -1506,6 +1572,10 @@ let editsStore = JSON.parse(localStorage.getItem(LS_EDITS) || '{"sehacom":{},"yo
 if (!editsStore.sehacom) editsStore.sehacom = {};
 if (!editsStore.yopharma) editsStore.yopharma = {};
 if (!editsStore.huggingface) editsStore.huggingface = {};
+let curationStore = JSON.parse(localStorage.getItem(LS_CURATION) || '{"sehacom":{},"yopharma":{},"huggingface":{}}');
+if (!curationStore.sehacom) curationStore.sehacom = {};
+if (!curationStore.yopharma) curationStore.yopharma = {};
+if (!curationStore.huggingface) curationStore.huggingface = {};
 let auditLog = JSON.parse(localStorage.getItem(LS_AUDIT) || '[]');
 
 let rxList = [], rxIdx = 0, gPage = 0;
@@ -1536,15 +1606,37 @@ function toast(msg) {
 
 function persistLocal() {
   localStorage.setItem(LS_EDITS, JSON.stringify(editsStore));
+  localStorage.setItem(LS_CURATION, JSON.stringify(curationStore));
   localStorage.setItem(LS_AUDIT, JSON.stringify(auditLog.slice(0, 500)));
   updateEditCounters();
+}
+
+function getRxCuration(srcName, rxId) {
+  return (curationStore[srcName] && curationStore[srcName][rxId]) || { status: 'pending', note: '' };
+}
+
+function updateCurationPillCounts() {
+  const map = curationStore[tab] || {};
+  let r = 0, u = 0, a = 0;
+  Object.values(map).forEach(v => {
+    if (v.status === 'ready') r++;
+    else if (v.status === 'unclear') u++;
+    else if (v.status === 'archived') a++;
+  });
+  if ($('cntCurReady')) $('cntCurReady').textContent = r;
+  if ($('cntCurUnclear')) $('cntCurUnclear').textContent = u;
+  if ($('cntCurArch')) $('cntCurArch').textContent = a;
 }
 
 function updateEditCounters() {
   const c1 = Object.keys(editsStore.sehacom || {}).length;
   const c2 = Object.keys(editsStore.yopharma || {}).length;
   const c3 = Object.keys(editsStore.huggingface || {}).length;
-  $('editBadgeCnt').textContent = (c1 + c2 + c3);
+  const k1 = Object.keys(curationStore.sehacom || {}).length;
+  const k2 = Object.keys(curationStore.yopharma || {}).length;
+  const k3 = Object.keys(curationStore.huggingface || {}).length;
+  $('editBadgeCnt').textContent = (c1 + c2 + c3 + k1 + k2 + k3);
+  updateCurationPillCounts();
   if (portalUnlocked) renderDownloadCenter();
 }
 
@@ -1571,8 +1663,9 @@ async function initServerSync() {
   const sb = getSbConfig();
   if (sb) {
     try {
-      const [rEdits, rLogs] = await Promise.all([
+      const [rEdits, rCur, rLogs] = await Promise.all([
         fetch(`${sb.url}/rest/v1/rx_edits?select=source,rx_id,meds_json,updated_at`, { headers: sbHeaders(sb.key) }),
+        fetch(`${sb.url}/rest/v1/rx_curation?select=source,rx_id,status,note,updated_at`, { headers: sbHeaders(sb.key) }),
         fetch(`${sb.url}/rest/v1/edit_audit_log?select=timestamp,source,rx_id,action,summary&order=id.desc&limit=200`, { headers: sbHeaders(sb.key) })
       ]);
       if (rEdits.ok) {
@@ -1581,8 +1674,8 @@ async function initServerSync() {
         syncModeLabel = 'متزامن لحظيًا مع Supabase';
         ind.classList.add('live');
         ind.style.cursor = 'pointer';
-        ind.title = 'اضغط لتحديث التعديلات من Supabase الآن';
-        ind.onclick = () => initServerSync().then(() => toast('تم تحديث التعديلات من Supabase'));
+        ind.title = 'اضغط لتحديث التعديلات وحالات الفرز من Supabase الآن';
+        ind.onclick = () => initServerSync().then(() => toast('تم تحديث التعديلات وحالات الفرز من Supabase'));
         ind.innerHTML = '<i class="fa-solid fa-cloud"></i> Supabase متصل';
         const fresh = { sehacom: {}, yopharma: {}, huggingface: {} };
         (rows || []).forEach(r => {
@@ -1591,6 +1684,16 @@ async function initServerSync() {
           }
         });
         editsStore = fresh;
+        if (rCur && rCur.ok) {
+          const crows = await rCur.json();
+          const freshCur = { sehacom: {}, yopharma: {}, huggingface: {} };
+          (crows || []).forEach(r => {
+            if (freshCur[r.source]) {
+              freshCur[r.source][r.rx_id] = { status: r.status, note: r.note || '', updated_at: r.updated_at || '' };
+            }
+          });
+          curationStore = freshCur;
+        }
         if (rLogs.ok) {
           const logs = await rLogs.json();
           if (Array.isArray(logs)) auditLog = logs;
@@ -1770,17 +1873,111 @@ function toggleRxMode() {
   renderRx();
 }
 
+function setCurFilter(cf) {
+  curFilter = (curFilter === cf) ? 'all' : cf;
+  if ($('fCurActive')) $('fCurActive').classList.toggle('active', curFilter === 'active_only');
+  if ($('fCurReady')) $('fCurReady').classList.toggle('active', curFilter === 'ready');
+  if ($('fCurUnclear')) $('fCurUnclear').classList.toggle('active', curFilter === 'unclear');
+  if ($('fCurArch')) $('fCurArch').classList.toggle('active', curFilter === 'archived');
+  filterRx();
+}
+
+async function pushCurationToServer(source, rxId, status, note, summary) {
+  const now = new Date().toISOString();
+  const sb = getSbConfig();
+  if (sb && supabaseLive) {
+    try {
+      if (status === 'pending') {
+        await fetch(
+          `${sb.url}/rest/v1/rx_curation?source=eq.${encodeURIComponent(source)}&rx_id=eq.${encodeURIComponent(rxId)}`,
+          { method: 'DELETE', headers: sbHeaders(sb.key) }
+        );
+      } else {
+        await fetch(`${sb.url}/rest/v1/rx_curation`, {
+          method: 'POST',
+          headers: sbHeaders(sb.key, { 'Prefer': 'resolution=merge-duplicates' }),
+          body: JSON.stringify({ source: source, rx_id: rxId, status: status, note: note || '', updated_at: now })
+        });
+      }
+      await fetch(`${sb.url}/rest/v1/edit_audit_log`, {
+        method: 'POST',
+        headers: sbHeaders(sb.key),
+        body: JSON.stringify({ timestamp: now, source: source, rx_id: rxId, action: 'curation_' + status, summary: summary })
+      });
+    } catch (e) {
+      console.warn('Supabase curation push failed:', e);
+      toast('تم الحفظ محليًا — تعذر الإرسال لـ Supabase الآن');
+    }
+  }
+}
+
+function applyRxCuration(status, noteOverride) {
+  if (!rxList.length) return;
+  const it = rxList[rxIdx];
+  const cur = getRxCuration(tab, it.id);
+  const nextNote = noteOverride !== undefined ? noteOverride : (cur.note || '');
+  const now = new Date().toISOString();
+  const labels = { ready: 'جاهزة للتدريب', unclear: 'غير واضحة / للمراجعة', archived: 'مؤرشفة / مستبعدة', pending: 'إلغاء الفرز (قيد المراجعة)' };
+  if (status === 'pending') {
+    delete curationStore[tab][it.id];
+  } else {
+    curationStore[tab][it.id] = { status: status, note: nextNote, updated_at: now };
+  }
+  const summary = `تحديث حالة الروشتة: ${labels[status] || status}${nextNote ? ' (' + nextNote + ')' : ''}`;
+  auditLog.unshift({ timestamp: now, source: tab, rx_id: it.id, action: 'curation_' + status, summary: summary });
+  persistLocal();
+  pushCurationToServer(tab, it.id, status, nextNote, summary);
+  toast(summary);
+  if (curFilter !== 'all') filterRx(); else renderFocus();
+}
+
+function toggleRxCuration(targetStatus) {
+  if (!rxList.length) return;
+  const it = rxList[rxIdx];
+  const cur = getRxCuration(tab, it.id);
+  if (cur.status === targetStatus) {
+    applyRxCuration('pending', '');
+    return;
+  }
+  if (targetStatus === 'archived') {
+    openConfirmModal(
+      'تأكيد أرشفة واستبعاد الروشتة',
+      `هل تريد أرشفة الروشتة <b>${esc(it.id)}</b> (لن تُحذف — يمكنك استرجاعها أو تحميلها من قسم المؤرشفة في أي وقت)؟`,
+      () => applyRxCuration('archived')
+    );
+  } else {
+    applyRxCuration(targetStatus);
+  }
+}
+
+function editRxCurationNote() {
+  if (!rxList.length) return;
+  const it = rxList[rxIdx];
+  const cur = getRxCuration(tab, it.id);
+  const val = prompt('أضف ملاحظة أو سبب الفرز/الأرشفة (مثال: خط غير واضح / ليست روشتة / صورة مهزوزة):', cur.note || '');
+  if (val === null) return;
+  const st = cur.status === 'pending' ? 'unclear' : cur.status;
+  applyRxCuration(st, val.trim().slice(0, 160));
+}
+
 function filterRx() {
   const src = tab === 'yopharma' ? (window.YOPHARMA_ITEMS || [])
     : (tab === 'huggingface' ? (window.HF_ITEMS || []) : (window.SEHACOM_ITEMS || []));
   const q = ($('rxQ').value || '').toLowerCase().trim();
+  updateCurationPillCounts();
   rxList = src.filter(x => {
+    const curSt = getRxCuration(tab, x.id).status;
+    if (curFilter === 'active_only' && curSt === 'archived') return false;
+    if (curFilter === 'ready' && curSt !== 'ready') return false;
+    if (curFilter === 'unclear' && curSt !== 'unclear') return false;
+    if (curFilter === 'archived' && curSt !== 'archived') return false;
     if (favOnly && !favs.has(x.id)) return false;
     if (editedOnly && !isItemEdited(tab, x.id)) return false;
     if (tab === 'yopharma' && subFilter !== 'all' && x.st !== subFilter) return false;
     if (!q) return true;
     const meds = getEffectiveMeds(tab, x);
     return x.id.toLowerCase().includes(q) || String(x.i) === q || (x.sp || '').toLowerCase().includes(q)
+      || (getRxCuration(tab, x.id).note || '').toLowerCase().includes(q)
       || meds.some(d => (d.n||'').toLowerCase().includes(q) || (d.tn||'').toLowerCase().includes(q) || (d.ac||'').toLowerCase().includes(q));
   });
   if (rxIdx >= rxList.length) rxIdx = Math.max(0, rxList.length - 1);
@@ -1885,6 +2082,25 @@ function renderFocus() {
     : `<i class="fa-solid fa-pills"></i> ${meds.length} أدوية`;
   $('rxEditedTag').classList.toggle('hidden', !edited);
   $('btnRevertRx').classList.toggle('hidden', !edited);
+  const cur = getRxCuration(tab, it.id);
+  const cBadge = $('rxCurBadge');
+  if (cur.status === 'ready') {
+    cBadge.className = 'clbl clbl-exact'; cBadge.innerHTML = '<i class="fa-solid fa-circle-check"></i> جاهزة للتدريب';
+  } else if (cur.status === 'unclear') {
+    cBadge.className = 'clbl clbl-fuzzy'; cBadge.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> غير واضحة';
+  } else if (cur.status === 'archived') {
+    cBadge.className = 'clbl clbl-unm'; cBadge.innerHTML = '<i class="fa-solid fa-box-archive"></i> مؤرشفة';
+  } else {
+    cBadge.className = 'clbl hidden'; cBadge.innerHTML = '';
+  }
+  if ($('btnCurReady')) {
+    $('btnCurReady').classList.toggle('act-ready', cur.status === 'ready');
+    $('btnCurUnclear').classList.toggle('act-unclear', cur.status === 'unclear');
+    $('btnCurArch').classList.toggle('act-archived', cur.status === 'archived');
+    const nt = $('rxCurNoteTxt');
+    if (cur.note) { nt.classList.remove('hidden'); nt.textContent = '📝 ' + cur.note; }
+    else { nt.classList.add('hidden'); nt.textContent = ''; }
+  }
   $('jumpNum').value = it.i;
   $('totalLbl').textContent = `/ ${rxList.length}`;
   const im = $('rxImg'); im.classList.remove('img-anim'); void im.offsetWidth; im.classList.add('img-anim'); im.src = it.img;
@@ -2152,12 +2368,16 @@ function renderGrid() {
   $('rxGrid').innerHTML = sl.map((x, idx) => {
     const meds = getEffectiveMeds(tab, x);
     const ed = isItemEdited(tab, x.id);
+    const curSt = getRxCuration(tab, x.id).status;
+    const curIco = curSt === 'ready' ? '<i class="fa-solid fa-circle-check" style="color:#10B981;" title="جاهزة"></i>'
+      : (curSt === 'unclear' ? '<i class="fa-solid fa-triangle-exclamation" style="color:#F59E0B;" title="غير واضحة"></i>'
+      : (curSt === 'archived' ? '<i class="fa-solid fa-box-archive" style="color:#E11D48;" title="مؤرشفة"></i>' : ''));
     return `
-      <div class="g-card" style="animation-delay:${Math.min(idx * 28, 280)}ms;" onclick="openCard('${x.id}')">
+      <div class="g-card ${curSt === 'archived' ? 'is-archived' : ''}" style="animation-delay:${Math.min(idx * 28, 280)}ms;" onclick="openCard('${x.id}')">
         <img src="${x.img}" loading="lazy" alt="${x.id}">
         <div class="g-info">
           <div class="g-top">
-            <span>#${x.i} • ${x.id} ${ed ? '<i class="fa-solid fa-user-check" style="color:#7C3AED;"></i>' : ''} ${favs.has(x.id) ? '<i class="fa-solid fa-star" style="color:#F59E0B;"></i>' : ''}</span>
+            <span>#${x.i} • ${x.id} ${curIco} ${ed ? '<i class="fa-solid fa-user-check" style="color:#7C3AED;"></i>' : ''} ${favs.has(x.id) ? '<i class="fa-solid fa-star" style="color:#F59E0B;"></i>' : ''}</span>
             <span class="clbl clbl-dose"><i class="fa-solid fa-pills"></i> ${meds.length}</span>
           </div>
           <div class="g-meds">${meds.map(d => esc(d.n)).join(' • ')}</div>
@@ -2549,7 +2769,7 @@ async function dlUltimateMasterZip(mode) {
     zip.file('Databases/Prescriptions_All_2828.jsonl', recs.map(r => JSON.stringify(r)).join('\n'));
     zip.file('Databases/Prescriptions_All_2828.json', JSON.stringify(recs, null, 2));
     zip.file('Databases/Prescriptions_QwenVL_2828.jsonl', buildQwenJsonl(recs));
-    zip.file('Databases/Prescriptions_All_2828.sql', buildSqlText(recs, 'combined'));
+    zip.file('Databases/Prescriptions_All_2828.sql', buildSqlDump(recs));
     zip.file('Databases/EDA_Full_82795.csv', buildEdaCsvText('all'));
     zip.file('Databases/EDA_Active_Market_18655.csv', buildEdaCsvText('active'));
     zip.file('Databases/EDA_Human_Marketed_8649.csv', buildEdaCsvText('human_mkt'));
@@ -2664,8 +2884,25 @@ function lockPortal() {
 }
 
 let dlYpMode = 'all';   // 'all' | 'Done' | 'Review'
-let dlEdaMode = 'all';  // 'all' | 'human_mkt'
+let dlEdaMode = 'all';  // 'all' | 'active' | 'human_mkt'
+let dlCurMode = 'clean_final'; // 'clean_final' | 'curation_ready' | 'curation_unclear' | 'curation_archived' | 'curation_pending' | 'combined'
 let zipCancelled = false;
+
+function setDlCurMode(m) {
+  dlCurMode = m;
+  const map = {
+    clean_final: 'dlCurClean',
+    curation_ready: 'dlCurReady',
+    curation_unclear: 'dlCurUnclear',
+    curation_archived: 'dlCurArch',
+    curation_pending: 'dlCurPend',
+    combined: 'dlCurAll',
+  };
+  Object.entries(map).forEach(([k, id]) => {
+    if ($(id)) $(id).classList.toggle('active', k === m);
+  });
+  renderDownloadCenter();
+}
 
 function getYpScope() {
   return dlYpMode === 'all' ? 'yopharma' : ('yopharma_' + dlYpMode.toLowerCase());
@@ -2717,11 +2954,36 @@ function renderDownloadCenter() {
   const hfRecs = buildExportRecords('huggingface');
   const cbRecs = buildExportRecords('combined');
   const edRecs = buildExportRecords('edited_only');
+  const curSelRecs = buildExportRecords(dlCurMode);
+  const curCleanRecs = buildExportRecords('clean_final');
+  const curReadyRecs = buildExportRecords('curation_ready');
+  const curUnclearRecs = buildExportRecords('curation_unclear');
+  const curArchRecs = buildExportRecords('curation_archived');
+  const curPendRecs = buildExportRecords('curation_pending');
   const scDrugs = scRecs.reduce((s, r) => s + r.medications_count, 0);
   const ypDrugs = ypRecs.reduce((s, r) => s + r.medications_count, 0);
   const hfDrugs = hfRecs.reduce((s, r) => s + r.medications_count, 0);
   const cbDrugs = cbRecs.reduce((s, r) => s + r.medications_count, 0);
   const totalImgsMB = estImgMB(cbRecs);
+
+  if ($('dlCurClean')) $('dlCurClean').textContent = `🏆 النهائية النظيفة (${curCleanRecs.length.toLocaleString()})`;
+  if ($('dlCurReady')) $('dlCurReady').textContent = `✅ جاهزة (${curReadyRecs.length})`;
+  if ($('dlCurUnclear')) $('dlCurUnclear').textContent = `⚠️ غير واضحة (${curUnclearRecs.length})`;
+  if ($('dlCurArch')) $('dlCurArch').textContent = `📦 مؤرشفة (${curArchRecs.length})`;
+  if ($('dlCurPend')) $('dlCurPend').textContent = `⏳ قيد الفرز (${curPendRecs.length.toLocaleString()})`;
+  if ($('dlCurAll')) $('dlCurAll').textContent = `📚 الكل (${cbRecs.length.toLocaleString()})`;
+
+  const curSelImgMB = estImgMB(curSelRecs);
+  const curSelJsonBytes = new Blob([JSON.stringify(curSelRecs)]).size;
+  const curSelDrugs = curSelRecs.reduce((s, r) => s + r.medications_count, 0);
+  if ($('metaCurationDl')) {
+    $('metaCurationDl').innerHTML = `
+      <span class="dl-chip"><i class="fa-regular fa-images"></i> ${curSelRecs.length.toLocaleString()} روشتة • ${curSelDrugs.toLocaleString()} صنف</span>
+      <span class="dl-chip sz"><i class="fa-solid fa-hard-drive"></i> الصور: ~${curSelImgMB.toFixed(1)} MB | النص: ${fmtBytes(curSelJsonBytes)}</span>
+      <span class="dl-chip fmt">✅ ${curReadyRecs.length} جاهزة • ⚠️ ${curUnclearRecs.length} غير واضحة • 📦 ${curArchRecs.length} مؤرشفة</span>`;
+  }
+  if ($('btnZipCurFull')) $('btnZipCurFull').innerHTML = `<i class="fa-solid fa-box-open"></i> صور + Excel + DB (~${(curSelImgMB + curSelJsonBytes/1048576).toFixed(1)} MB)`;
+  if ($('btnZipCurImg')) $('btnZipCurImg').innerHTML = `<i class="fa-regular fa-images"></i> صور فقط ZIP (~${curSelImgMB.toFixed(1)} MB)`;
 
   $('dlKpis').innerHTML = `
     <div class="dl-kpi" style="border-top-color:#0D9488;"><div class="lbl">صحة كوم + تليجرام</div><div class="val">${scItems.length + ypItems.length}</div><div class="sub">صحة كوم: ${scItems.length} | تليجرام: ${ypItems.length}</div></div>
@@ -2831,7 +3093,13 @@ function buildExportRecords(scope) {
     (list || []).forEach(it => {
       if (statusFilter && it.st !== statusFilter) return;
       const ed = isItemEdited(srcName, it.id);
+      const cur = getRxCuration(srcName, it.id);
       if (scope === 'edited_only' && !ed) return;
+      if (scope === 'clean_final' && cur.status === 'archived') return;
+      if (scope === 'curation_ready' && cur.status !== 'ready') return;
+      if (scope === 'curation_unclear' && cur.status !== 'unclear') return;
+      if (scope === 'curation_archived' && cur.status !== 'archived') return;
+      if (scope === 'curation_pending' && cur.status !== 'pending') return;
       const meds = getEffectiveMeds(srcName, it);
       const fname = (it.img || '').split('/').pop();
       const unifiedRel = srcName === 'sehacom' ? `images/SehaCom/${fname}` : (srcName === 'huggingface' ? `images/HuggingFace/${fname}` : `images/YoPharma/${fname}`);
@@ -2840,6 +3108,8 @@ function buildExportRecords(scope) {
         source: srcTag,
         rx_id: it.id,
         status: it.st || 'GroundTruth',
+        curation_status: cur.status,
+        curation_note: cur.note || '',
         image_file: fname,
         image_rel_path: unifiedRel,
         web_img_url: it.img,
@@ -2863,9 +3133,10 @@ function buildExportRecords(scope) {
       });
     });
   };
-  if (scope === 'sehacom' || scope === 'combined' || scope === 'edited_only') pushSource('sehacom', window.SEHACOM_ITEMS, null);
-  if (scope === 'yopharma' || scope === 'combined' || scope === 'edited_only') pushSource('yopharma', window.YOPHARMA_ITEMS, null);
-  if (scope === 'huggingface' || scope === 'combined' || scope === 'edited_only') pushSource('huggingface', window.HF_ITEMS, null);
+  const ALL_CUR_SCOPES = ['combined', 'edited_only', 'clean_final', 'curation_ready', 'curation_unclear', 'curation_archived', 'curation_pending'];
+  if (scope === 'sehacom' || ALL_CUR_SCOPES.includes(scope)) pushSource('sehacom', window.SEHACOM_ITEMS, null);
+  if (scope === 'yopharma' || ALL_CUR_SCOPES.includes(scope)) pushSource('yopharma', window.YOPHARMA_ITEMS, null);
+  if (scope === 'huggingface' || ALL_CUR_SCOPES.includes(scope)) pushSource('huggingface', window.HF_ITEMS, null);
   if (scope === 'yopharma_done') pushSource('yopharma', window.YOPHARMA_ITEMS, 'Done');
   if (scope === 'yopharma_review') pushSource('yopharma', window.YOPHARMA_ITEMS, 'Review');
   return out;
@@ -2881,9 +3152,9 @@ function sqlStr(v) {
 }
 
 function buildCsvText(recs) {
-  const header = ['Source','Rx_ID','Status','Image_Path','Specialty','Edited_By_Pharmacist','Meds_Count','Medications_Text','EDA_Matched_Names','Original_Raw'].join(',');
+  const header = ['Source','Rx_ID','Status','Curation_Status','Curation_Note','Image_Path','Specialty','Edited_By_Pharmacist','Meds_Count','Medications_Text','EDA_Matched_Names','Original_Raw'].join(',');
   const lines = recs.map(r => [
-    r.source, r.rx_id, r.status, r.image_rel_path, r.specialty, r.edited_by_pharmacist ? 'Yes' : 'No',
+    r.source, r.rx_id, r.status, r.curation_status || 'pending', r.curation_note || '', r.image_rel_path, r.specialty, r.edited_by_pharmacist ? 'Yes' : 'No',
     r.medications_count,
     r.medications.map(m => `${m.name} ${m.strength} (${m.form})${m.frequency_ar ? ' - ' + m.frequency_ar : ''}`.trim()).join(' | '),
     r.medications.map(m => `${m.eda_trade_name || m.name} [${m.eda_status || 'unmatched'}]`).join(' | '),
@@ -3053,8 +3324,8 @@ function dlEda(fmt) {
 
 function exportAuditBackup() {
   const stamp = new Date().toISOString().slice(0, 10);
-  const payload = { exported_at: new Date().toISOString(), edits: editsStore, audit_log: auditLog };
-  triggerDownload(`medlink_pharmacist_edits_${stamp}.json`, JSON.stringify(payload, null, 2), 'application/json;charset=utf-8');
+  const payload = { exported_at: new Date().toISOString(), edits: editsStore, curation: curationStore, audit_log: auditLog };
+  triggerDownload(`medlink_pharmacist_edits_and_curation_${stamp}.json`, JSON.stringify(payload, null, 2), 'application/json;charset=utf-8');
 }
 
 function importAuditBackup(ev) {
@@ -3069,10 +3340,16 @@ function importAuditBackup(ev) {
         Object.assign(editsStore.yopharma, data.edits.yopharma || {});
         Object.assign(editsStore.huggingface, data.edits.huggingface || {});
       }
+      if (data.curation) {
+        Object.assign(curationStore.sehacom, data.curation.sehacom || {});
+        Object.assign(curationStore.yopharma, data.curation.yopharma || {});
+        Object.assign(curationStore.huggingface, data.curation.huggingface || {});
+      }
       if (Array.isArray(data.audit_log)) auditLog = [...data.audit_log, ...auditLog].slice(0, 500);
       persistLocal();
+      filterRx();
       renderDownloadCenter();
-      toast('تم استيراد التعديلات ودمجها بنجاح');
+      toast('تم استيراد التعديلات وحالات الفرز ودمجها بنجاح');
     } catch (e) {
       toast('ملف JSON غير صالح');
     }
