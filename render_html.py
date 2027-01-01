@@ -11,7 +11,7 @@ OUT_DIR = Path(r"d:\Pharmacy\SehaCom_Share_Package")
 ADMIN_SHA256 = "5289b2abc3af93cfdcb1872aff3092555cc6bf0598409e3b91579b84afa2220f"
 
 
-def render_luxury_atlas_html(sc_cnt: int, yp_cnt: int, eda_total: int, hf_cnt: int = 1988) -> str:
+def render_luxury_atlas_html(sc_cnt: int, yp_cnt: int, eda_total: int, hf_cnt: int = 1988, otc_cnt: int = 41631) -> str:
     favicon_svg = (
         "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E"
         "%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E"
@@ -311,6 +311,103 @@ def render_luxury_atlas_html(sc_cnt: int, yp_cnt: int, eda_total: int, hf_cnt: i
     gap: 10px; flex-wrap: wrap; margin-bottom: 9px;
   }}
   .med-title-wrap {{ display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }}
+  /* Drug Box Thumbnail replacing index number inside Rx cards */
+  .med-thumb-wrap {{
+    position: relative; width: 62px; height: 62px; flex-shrink: 0;
+    border-radius: 13px; background: #FFFFFF; border: 1.5px solid var(--border);
+    display: grid; place-items: center; overflow: visible; box-shadow: 0 4px 12px rgba(15,23,42,0.07);
+  }}
+  body.dark .med-thumb-wrap {{ background: #0E172A; }}
+  .med-thumb-img {{
+    width: 100%; height: 100%; object-fit: contain; padding: 3px;
+    border-radius: 12px; cursor: zoom-in; display: block;
+  }}
+  .med-thumb-fallback {{
+    width: 100%; height: 100%; border-radius: 12px;
+    background: linear-gradient(135deg, rgba(13,148,136,0.14), rgba(79,70,229,0.14));
+    color: var(--primary); display: grid; place-items: center; font-size: 22px;
+  }}
+  .med-num-badge {{
+    position: absolute; top: -7px; right: -7px; min-width: 22px; height: 22px; padding: 0 5px;
+    border-radius: 99px; background: linear-gradient(135deg, #0D9488, #4F46E5);
+    color: #fff; font-weight: 800; font-size: 11px; display: grid; place-items: center;
+    box-shadow: 0 2px 8px rgba(79,70,229,0.35); border: 2px solid var(--card);
+  }}
+  .eda-thumb-cell {{ display: flex; align-items: center; gap: 11px; }}
+  .eda-thumb {{
+    width: 46px; height: 46px; border-radius: 10px; background: #FFFFFF;
+    border: 1px solid var(--border); object-fit: contain; padding: 2px; flex-shrink: 0; cursor: zoom-in;
+  }}
+  body.dark .eda-thumb {{ background: #0E172A; }}
+  .eda-thumb-ph {{
+    width: 46px; height: 46px; border-radius: 10px; flex-shrink: 0;
+    background: var(--soft-2); color: var(--muted); display: grid; place-items: center; font-size: 16px;
+  }}
+
+  /* ==================== OTC E-COMMERCE STOREFRONT ==================== */
+  .otc-cats-bar {{
+    display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 14px;
+  }}
+  .otc-cat-chip {{
+    border: 1px solid var(--border); background: var(--card); color: var(--text);
+    padding: 7px 12px; border-radius: 99px; font-family: inherit; font-size: 12px; font-weight: 700;
+    cursor: pointer; transition: 0.16s; display: inline-flex; align-items: center; gap: 6px;
+  }}
+  .otc-cat-chip span {{ font-size: 10.5px; opacity: 0.72; font-weight: 800; }}
+  .otc-cat-chip:hover {{ border-color: var(--indigo); color: var(--indigo); }}
+  .otc-cat-chip.active {{
+    background: linear-gradient(135deg, #0D9488, #4F46E5); color: #fff; border-color: transparent;
+    box-shadow: 0 4px 12px rgba(79,70,229,0.24);
+  }}
+  .otc-grid {{
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 255px), 1fr));
+    gap: 16px; width: 100%;
+  }}
+  .otc-card {{
+    background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+    overflow: hidden; box-shadow: var(--shadow); display: flex; flex-direction: column;
+    transition: transform 0.2s cubic-bezier(0.22,1,0.36,1), border-color 0.2s, box-shadow 0.2s;
+    animation: cardStagger 0.25s cubic-bezier(0.22,1,0.36,1) both;
+  }}
+  .otc-card:hover {{ transform: translateY(-4px); border-color: var(--indigo); box-shadow: 0 14px 30px rgba(15,23,42,0.11); }}
+  .otc-stage {{
+    position: relative; height: 170px; background: #FFFFFF;
+    border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: center;
+    padding: 12px; overflow: hidden;
+  }}
+  body.dark .otc-stage {{ background: #0C1425; }}
+  .otc-stage img {{ max-width: 92%; max-height: 92%; object-fit: contain; cursor: zoom-in; transition: transform 0.2s; }}
+  .otc-card:hover .otc-stage img {{ transform: scale(1.05); }}
+  .otc-stage-ph {{ font-size: 44px; color: var(--primary); opacity: 0.35; }}
+  .otc-price-float {{
+    position: absolute; bottom: 10px; left: 10px;
+    background: linear-gradient(135deg, #0D9488, #0F766E); color: #fff;
+    padding: 4px 10px; border-radius: 99px; font-size: 13px; font-weight: 800;
+    box-shadow: 0 4px 12px rgba(13,148,136,0.32); display: inline-flex; align-items: center; gap: 5px;
+  }}
+  .otc-old-pr {{ text-decoration: line-through; opacity: 0.78; font-size: 11px; font-weight: 600; }}
+  .otc-cat-float {{
+    position: absolute; top: 10px; right: 10px; max-width: 68%;
+    background: rgba(15,23,42,0.75); backdrop-filter: blur(6px); color: #fff;
+    padding: 3px 9px; border-radius: 99px; font-size: 10.5px; font-weight: 700;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }}
+  .otc-body {{ padding: 13px 14px; display: flex; flex-direction: column; flex: 1; gap: 5px; }}
+  .otc-ar {{ font-size: 14px; font-weight: 800; color: var(--text); line-height: 1.4; }}
+  .otc-en {{ font-size: 12.2px; font-weight: 700; color: var(--muted); direction: ltr; text-align: right; }}
+  .otc-act {{ font-size: 11.5px; color: var(--primary-text); font-weight: 600; direction: ltr; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }}
+  .otc-actions {{
+    margin-top: auto; padding-top: 10px; border-top: 1px dashed var(--border);
+    display: flex; gap: 6px;
+  }}
+  .otc-actions button {{
+    flex: 1; border: 1px solid var(--border); background: var(--soft); color: var(--text);
+    padding: 7px 8px; border-radius: 10px; font-family: inherit; font-size: 11.8px; font-weight: 800;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px; transition: 0.15s;
+  }}
+  .otc-actions button.det:hover {{ background: linear-gradient(135deg, #0D9488, #4F46E5); color: #fff; border-color: transparent; }}
+  .otc-actions button.sim:hover {{ background: #4F46E5; color: #fff; border-color: transparent; }}
+
   .med-idx {{
     width: 30px; height: 30px; border-radius: 10px;
     background: linear-gradient(135deg, #0D9488, #4F46E5);
@@ -586,10 +683,9 @@ def render_luxury_atlas_html(sc_cnt: int, yp_cnt: int, eda_total: int, hf_cnt: i
     }}
     .tabs button {{
       width: 100%; min-width: 0; justify-content: center;
-      padding: 9px 6px; font-size: 12px; gap: 5px;
+      padding: 9px 6px; font-size: 11.8px; gap: 4px;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }}
-    .tabs button:last-child {{ grid-column: 1 / -1; }}
     .tabs button .cnt {{ font-size: 10.5px; padding: 1px 6px; flex-shrink: 0; }}
 
     main {{ margin: 12px auto 34px auto; padding: 0 10px; }}
@@ -702,10 +798,13 @@ def render_luxury_atlas_html(sc_cnt: int, yp_cnt: int, eda_total: int, hf_cnt: i
         <i class="fa-solid fa-file-prescription"></i> صحة كوم <span class="cnt">{sc_cnt}</span>
       </button>
       <button id="tYP" onclick="switchTab('yopharma')">
-        <i class="fa-brands fa-telegram"></i> روشتات تليجرام <span class="cnt">{yp_cnt}</span>
+        <i class="fa-brands fa-telegram"></i> تليجرام <span class="cnt">{yp_cnt}</span>
       </button>
       <button id="tHF" onclick="switchTab('huggingface')">
-        <i class="fa-solid fa-face-smile-beam"></i> روشتات Hugging Face <span class="cnt">{hf_cnt:,}</span>
+        <i class="fa-solid fa-face-smile-beam"></i> Hugging Face <span class="cnt">{hf_cnt:,}</span>
+      </button>
+      <button id="tOTC" onclick="switchTab('otc')">
+        <i class="fa-solid fa-store"></i> تصفح الأدوية <span class="cnt">{otc_cnt:,}</span>
       </button>
       <button id="tEDA" onclick="switchTab('eda')">
         <i class="fa-solid fa-database"></i> هيئة الدواء <span class="cnt">{eda_total:,}</span>
@@ -809,6 +908,32 @@ def render_luxury_atlas_html(sc_cnt: int, yp_cnt: int, eda_total: int, hf_cnt: i
         <span id="gInfo" style="font-weight:800;font-size:13.5px;color:var(--muted);"></span>
         <button class="nav-btn" onclick="gStep(1)">التالية <i class="fa-solid fa-chevron-left"></i></button>
       </div>
+    </div>
+  </section>
+
+  <!-- ==================== OTC / PHARMACY E-COMMERCE STOREFRONT (41,631) ==================== -->
+  <section id="otcSec" class="hidden">
+    <div class="search-strip">
+      <div class="search-wrap" style="max-width:560px;">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input id="otcQ" class="search-input" type="text" placeholder="ابحث في 41,631 منتج بالاسم العربي أو الإنجليزي أو المادة الفعالة أو الباركود..." oninput="debouncedOtc()">
+      </div>
+      <div class="pill-row">
+        <button id="otcImgOnly" class="pill active" onclick="toggleOtcImgOnly()"><i class="fa-regular fa-image"></i> بالصور فقط</button>
+        <button id="otcSortLow" class="pill" onclick="setOtcSort('low')"><i class="fa-solid fa-arrow-up-short-wide"></i> الأرخص</button>
+        <button id="otcSortHigh" class="pill" onclick="setOtcSort('high')"><i class="fa-solid fa-arrow-down-wide-short"></i> الأغلى</button>
+        <button id="otcPriceChg" class="pill" onclick="toggleOtcOldPrice()"><i class="fa-solid fa-tags"></i> تغير السعر</button>
+      </div>
+    </div>
+
+    <div id="otcCatsBar" class="otc-cats-bar"></div>
+    <div id="otcStat" style="font-size:13px;font-weight:700;color:var(--muted);margin-bottom:14px;display:flex;align-items:center;gap:8px;"></div>
+    <div id="otcGrid" class="otc-grid"></div>
+
+    <div class="pager">
+      <button class="nav-btn" onclick="otcStep(-1)"><i class="fa-solid fa-chevron-right"></i> السابقة</button>
+      <span id="otcInfo" style="font-weight:800;font-size:13.5px;color:var(--muted);"></span>
+      <button class="nav-btn" onclick="otcStep(1)">التالية <i class="fa-solid fa-chevron-left"></i></button>
     </div>
   </section>
 
@@ -1006,6 +1131,19 @@ def render_luxury_atlas_html(sc_cnt: int, yp_cnt: int, eda_total: int, hf_cnt: i
           </div>
         </div>
 
+        <!-- 5b. Unified OTC & Pharmacy Catalog (41,631) -->
+        <div class="dl-card">
+          <div>
+            <h3><i class="fa-solid fa-store" style="color:#E11D48;"></i> كتالوج الأدوية والـ OTC ({otc_cnt:,} منتج)</h3>
+            <p>يضم كل الأسعار المحدّثة، الأسعار القديمة، الباركود، التصنيفات العلاجية، الفارماكولوجي وروابط الـ 30,737 صورة.</p>
+            <div class="dl-meta-row" id="metaOtc"></div>
+          </div>
+          <div class="dl-btns">
+            <button class="dl-btn primary" onclick="dlOtc('csv')"><i class="fa-solid fa-file-excel"></i> OTC CSV (Excel)</button>
+            <button class="dl-btn" onclick="dlOtc('json')"><i class="fa-solid fa-code"></i> OTC JSON</button>
+          </div>
+        </div>
+
         <!-- 6. Audit Log Backup / Import / Sync -->
         <div class="dl-card">
           <div>
@@ -1091,6 +1229,18 @@ def render_luxury_atlas_html(sc_cnt: int, yp_cnt: int, eda_total: int, hf_cnt: i
   </div>
 </div>
 
+<!-- ==================== OTC PRODUCT DETAILS MODAL ==================== -->
+<div id="otcModal" class="modal-bg" onclick="if(event.target===this) closeOtcModal()">
+  <div class="modal-box" style="max-width:580px;">
+    <div class="modal-head">
+      <h3 id="otcModalTitle"><i class="fa-solid fa-capsules"></i> تفاصيل المستحضر</h3>
+      <button class="modal-close" onclick="closeOtcModal()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body" id="otcModalBody"></div>
+    <div class="modal-foot" id="otcModalFoot"></div>
+  </div>
+</div>
+
 <!-- ==================== ZIP PACKAGING PROGRESS MODAL ==================== -->
 <div id="zipModal" class="modal-bg">
   <div class="modal-box" style="max-width:460px;">
@@ -1115,6 +1265,7 @@ def render_luxury_atlas_html(sc_cnt: int, yp_cnt: int, eda_total: int, hf_cnt: i
 <script src="data/yopharma_api_data.js"></script>
 <script src="data/hf_data.js"></script>
 <script src="data/eda_master_data.js"></script>
+<script defer src="data/otc_store_data.js"></script>
 <script src="data/supabase_config.js"></script>
 <script>
 /* Compact Pure-JS SHA-256 (works 100% offline on file:/// as well as http://!) */
@@ -1197,6 +1348,10 @@ let sc = 1, dg = 0, panX = 0, panY = 0, panMode = false;
 let edaCat = -1, edaMkt = false, edaPriceAsc = false;
 let edaList = [], ePage = 0, eTimer = null;
 const E_PER = 35;
+
+let otcCat = -1, otcImgOnly = true, otcOldOnly = false, otcSort = 'default';
+let otcList = [], otcPage = 0, otcTimer = null, otcCatsBuilt = false;
+const OTC_PER = 24;
 
 let editingMedIndex = -1; // -1 = adding new
 let pendingConfirmFn = null;
@@ -1379,10 +1534,10 @@ function lookupInEdaLive(nameStr) {{
       .replace(/[^a-z0-9\\u0600-\\u06FF]+/g, ' ').trim();
     const tnComp = tnClean.replace(/\\s+/g, '');
     if (tnComp === compact) {{
-      return {{ st: r[6] === 5 ? 'cosmetic_brand' : 'exact_brand', tn: r[0], ac: r[2], pr: r[5] }};
+      return {{ st: r[6] === 5 ? 'cosmetic_brand' : 'exact_brand', tn: r[0], ac: r[2], pr: r[5], im: r[9] || '', ct: r[10] || '' }};
     }}
     if (!best && compact.length >= 5 && tnComp.startsWith(compact) && r[6] <= 4) {{
-      best = {{ st: 'exact_brand', tn: r[0], ac: r[2], pr: r[5] }};
+      best = {{ st: 'exact_brand', tn: r[0], ac: r[2], pr: r[5], im: r[9] || '', ct: r[10] || '' }};
     }}
   }}
   return best || {{ st: 'unmatched', tn: '', ac: '', pr: null }};
@@ -1399,17 +1554,22 @@ function switchTab(next) {{
   $('tSC').classList.toggle('active', next === 'sehacom');
   $('tYP').classList.toggle('active', next === 'yopharma');
   $('tHF').classList.toggle('active', next === 'huggingface');
+  $('tOTC').classList.toggle('active', next === 'otc');
   $('tEDA').classList.toggle('active', next === 'eda');
   $('tDL').classList.toggle('active', next === 'downloads');
 
-  $('rxSec').classList.toggle('hidden', next === 'eda' || next === 'downloads');
+  const isRx = (next === 'sehacom' || next === 'yopharma' || next === 'huggingface');
+  $('rxSec').classList.toggle('hidden', !isRx);
+  $('otcSec').classList.toggle('hidden', next !== 'otc');
   $('edaSec').classList.toggle('hidden', next !== 'eda');
   $('dlSec').classList.toggle('hidden', next !== 'downloads');
 
-  const sec = next === 'eda' ? $('edaSec') : (next === 'downloads' ? $('dlSec') : $('rxSec'));
+  const sec = next === 'eda' ? $('edaSec') : (next === 'downloads' ? $('dlSec') : (next === 'otc' ? $('otcSec') : $('rxSec')));
   sec.classList.remove('anim-section'); void sec.offsetWidth; sec.classList.add('anim-section');
 
-  if (next === 'eda') {{
+  if (next === 'otc') {{
+    initOtcStore();
+  }} else if (next === 'eda') {{
     if (!edaList.length && !$('edaQ').value) searchEda();
   }} else if (next === 'downloads') {{
     if (portalUnlocked) renderDownloadCenter();
@@ -1511,6 +1671,7 @@ function wheelZoom(e) {{
   zoom(e.deltaY < 0 ? 0.25 : -0.25);
 }}
 function openLb() {{ const it = rxList[rxIdx]; if (!it) return; $('lbImg').src = it.img; $('lbImg').style.transform = `rotate(${{dg}}deg)`; $('lb').style.display = 'flex'; }}
+function openBoxLb(url) {{ if (!url) return; $('lbImg').src = url; $('lbImg').style.transform = 'none'; $('lb').style.display = 'flex'; }}
 function closeLb() {{ $('lb').style.display = 'none'; }}
 
 function toggleQuiz() {{ quiz = !quiz; revealed = false; $('btnHide').classList.toggle('on', quiz); renderFocus(); }}
@@ -1587,7 +1748,11 @@ function renderFocus() {{
     const labels = [edaBadge];
     if (d.s) labels.push(`<span class="clbl clbl-str"><i class="fa-solid fa-weight-scale"></i> التركيز: ${{esc(d.s)}}</span>`);
     if (d.f) labels.push(`<span class="clbl clbl-frm"><i class="fa-solid fa-capsules"></i> الشكل: ${{esc(d.f)}}</span>`);
-    if (d.pr != null) labels.push(`<span class="clbl clbl-price"><i class="fa-solid fa-coins"></i> السعر: ${{d.pr}} ج.م</span>`);
+    if (d.pr != null) {{
+      const oldH = (d.op && d.op != d.pr) ? ` <s style="opacity:0.62;font-size:10.5px;">${{d.op}}</s>` : '';
+      labels.push(`<span class="clbl clbl-price"><i class="fa-solid fa-coins"></i> السعر: ${{d.pr}} ج.م${{oldH}}</span>`);
+    }}
+    if (d.ct) labels.push(`<span class="clbl clbl-active"><i class="fa-solid fa-tag"></i> ${{esc(d.ct)}}</span>`);
     if (d.fa) labels.push(`<span class="clbl clbl-dose"><i class="fa-solid fa-clock"></i> ${{esc(d.fa)}}</span>`);
     if (d.edited) labels.push('<span class="clbl clbl-edited"><i class="fa-solid fa-pen"></i> مُعدّل</span>');
 
@@ -1596,11 +1761,21 @@ function renderFocus() {{
       ? `<div class="med-active-txt"><i class="fa-solid fa-atom" style="color:var(--primary);"></i><span>${{esc(d.ac)}}</span></div>`
       : '<div class="med-active-txt"><i class="fa-solid fa-atom" style="opacity:0.4;"></i><span style="opacity:0.6;">المادة الفعالة غير مسجلة</span></div>';
 
+    const boxSrc = d.im || d.imu || '';
+    const boxEsc = esc(boxSrc.replace(/'/g, ''));
+    const fallbackIco = '<div class="med-thumb-fallback"><i class="fa-solid fa-capsules"></i></div>';
+    const thumbHtml = boxSrc
+      ? `<div class="med-thumb-wrap">
+           <img class="med-thumb-img" src="${{boxEsc}}" loading="lazy" alt="${{esc(d.n)}}" onclick="openBoxLb('${{boxEsc}}')" onerror="this.outerHTML='<div class=med-thumb-fallback><i class=\\'fa-solid fa-capsules\\'></i></div>'">
+           <span class="med-num-badge">#${{k + 1}}</span>
+         </div>`
+      : `<div class="med-thumb-wrap">${{fallbackIco}}<span class="med-num-badge">#${{k + 1}}</span></div>`;
+
     return `
       <div class="med-card ${{cardCls}}" style="animation-delay:${{Math.min(k * 50, 300)}}ms;">
         <div class="med-header">
           <div class="med-title-wrap">
-            <div class="med-idx">${{k + 1}}</div>
+            ${{thumbHtml}}
             <div class="med-name">${{esc(d.n)}}</div>
           </div>
           <div class="med-card-tools">
@@ -1717,6 +1892,8 @@ function commitDrugSave(it, idx, n, s, f, fa, ac) {{
     st: edaHit.st,
     tn: edaHit.tn,
     pr: edaHit.pr,
+    im: edaHit.im || '',
+    ct: edaHit.ct || '',
     edited: true
   }};
   let action = 'edit_drug', summary = '';
@@ -1863,9 +2040,15 @@ function renderEda() {{
     const formPills = [];
     if (r[3]) formPills.push(`<span class="clbl clbl-frm">${{esc(r[3])}}</span>`);
     if (r[4]) formPills.push(`<span class="clbl clbl-str">${{esc(r[4])}}</span>`);
+    if (r[10]) formPills.push(`<span class="clbl clbl-active">${{esc(r[10])}}</span>`);
+    const imSrc = r[9] || '';
+    const imEsc = esc(imSrc.replace(/'/g, ''));
+    const edaThumb = imSrc
+      ? `<img class="eda-thumb" src="${{imEsc}}" loading="lazy" alt="${{esc(r[0])}}" onclick="openBoxLb('${{imEsc}}')" onerror="this.outerHTML='<div class=eda-thumb-ph><i class=\\'fa-solid fa-pills\\'></i></div>'">`
+      : '<div class="eda-thumb-ph"><i class="fa-solid fa-pills"></i></div>';
     return `
       <tr>
-        <td data-label="الدواء"><div><div class="td-brand">${{esc(r[0])}}</div>${{r[1] ? `<div class="td-ar">${{esc(r[1])}}</div>` : ''}}</div></td>
+        <td data-label="الدواء"><div class="eda-thumb-cell">${{edaThumb}}<div><div class="td-brand">${{esc(r[0])}}</div>${{r[1] ? `<div class="td-ar">${{esc(r[1])}}</div>` : ''}}</div></div></td>
         <td data-label="المادة الفعالة"><div class="td-active">${{esc(r[2]) || '—'}}</div></td>
         <td data-label="الشكل والتركيز"><div style="display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end;">${{formPills.join('') || '—'}}</div></td>
         <td data-label="السعر">${{pricePill}}</td>
@@ -1874,6 +2057,160 @@ function renderEda() {{
         <td data-label="">${{r[2] ? `<button class="btn-alt-pill" onclick="findInEda('${{actEsc}}')"><i class="fa-solid fa-shuffle"></i> المثائل</button>` : '—'}}</td>
       </tr>`;
   }}).join('') || '<tr><td colspan="7" style="text-align:center;padding:36px;color:var(--muted);font-weight:700;">لا توجد نتائج مطابقة</td></tr>';
+}}
+
+/* ==================== OTC / PHARMACY E-COMMERCE STOREFRONT ==================== */
+function initOtcStore() {{
+  if (!window.OTC_ROWS || !window.OTC_META) {{
+    $('otcStat').innerHTML = '<i class="fa-solid fa-spinner fa-spin" style="color:var(--primary);"></i> جاري تحميل كتالوج الـ 41,631 منتج...';
+    setTimeout(initOtcStore, 180);
+    return;
+  }}
+  if (!otcCatsBuilt) {{
+    otcCatsBuilt = true;
+    const cats = window.OTC_META.categories || [];
+    const bar = $('otcCatsBar');
+    bar.innerHTML = `<button class="otc-cat-chip active" data-cid="-1" onclick="setOtcCat(-1)"><i class="fa-solid fa-border-all"></i> الكل <span>${{window.OTC_META.total.toLocaleString()}}</span></button>`
+      + cats.map(c => `<button class="otc-cat-chip" data-cid="${{c.id}}" onclick="setOtcCat(${{c.id}})">${{esc(c.ar)}} <span>${{c.count.toLocaleString()}}</span></button>`).join('');
+  }}
+  if (!otcList.length && !$('otcQ').value) searchOtc();
+}}
+
+function setOtcCat(c) {{
+  otcCat = c;
+  document.querySelectorAll('#otcCatsBar .otc-cat-chip').forEach(b => b.classList.toggle('active', Number(b.dataset.cid) === c));
+  searchOtc();
+}}
+function toggleOtcImgOnly() {{ otcImgOnly = !otcImgOnly; $('otcImgOnly').classList.toggle('active', otcImgOnly); searchOtc(); }}
+function toggleOtcOldPrice() {{ otcOldOnly = !otcOldOnly; $('otcPriceChg').classList.toggle('active', otcOldOnly); searchOtc(); }}
+function setOtcSort(m) {{
+  otcSort = (otcSort === m) ? 'default' : m;
+  $('otcSortLow').classList.toggle('active', otcSort === 'low');
+  $('otcSortHigh').classList.toggle('active', otcSort === 'high');
+  searchOtc();
+}}
+function debouncedOtc() {{ clearTimeout(otcTimer); otcTimer = setTimeout(searchOtc, 180); }}
+
+function searchOtc() {{
+  const rows = window.OTC_ROWS || [];
+  const q = ($('otcQ').value || '').toLowerCase().trim();
+  const out = [];
+  for (let i = 0; i < rows.length; i++) {{
+    const r = rows[i]; // [pid, ar, en, act, pr, op, cidx, sub, brand, bc, img, uses, pharma, umaj, umin, src]
+    if (otcCat !== -1 && r[6] !== otcCat) continue;
+    if (otcImgOnly && !r[10]) continue;
+    if (otcOldOnly && !r[5]) continue;
+    if (q && !(r[1].toLowerCase().includes(q) || r[2].toLowerCase().includes(q) || r[3].toLowerCase().includes(q) || r[9].includes(q) || r[8].toLowerCase().includes(q))) continue;
+    out.push(r);
+  }}
+  if (otcSort === 'low') out.sort((a, b) => (a[4] == null ? 1e9 : a[4]) - (b[4] == null ? 1e9 : b[4]));
+  else if (otcSort === 'high') out.sort((a, b) => (b[4] == null ? -1 : b[4]) - (a[4] == null ? -1 : a[4]));
+  otcList = out; otcPage = 0;
+  $('otcStat').innerHTML = `<i class="fa-solid fa-store" style="color:var(--primary);"></i> عرض <b>${{otcList.length.toLocaleString()}}</b> منتج من كتالوج الأدوية والـ OTC`;
+  renderOtcGrid();
+}}
+
+function otcStep(d) {{
+  const maxP = Math.max(0, Math.ceil(otcList.length / OTC_PER) - 1);
+  otcPage = Math.max(0, Math.min(maxP, otcPage + d));
+  renderOtcGrid(); window.scrollTo({{ top: 0, behavior: 'smooth' }});
+}}
+
+function renderOtcGrid() {{
+  const cats = (window.OTC_META && window.OTC_META.categories) || [];
+  const maxP = Math.max(0, Math.ceil(otcList.length / OTC_PER) - 1);
+  if (otcPage > maxP) otcPage = maxP;
+  const sl = otcList.slice(otcPage * OTC_PER, (otcPage + 1) * OTC_PER);
+  $('otcInfo').textContent = `صفحة ${{otcPage + 1}} من ${{maxP + 1}}`;
+  window._otcSlice = sl;
+
+  $('otcGrid').innerHTML = sl.map((r, idx) => {{
+    const catAr = cats[r[6]] ? cats[r[6]].ar : '';
+    const imEsc = esc((r[10] || '').replace(/'/g, ''));
+    const imgHtml = r[10]
+      ? `<img src="${{imEsc}}" loading="lazy" alt="${{esc(r[1] || r[2])}}" onclick="openBoxLb('${{imEsc}}')" onerror="this.outerHTML='<i class=\\'fa-solid fa-prescription-bottle-medical otc-stage-ph\\'></i>'">`
+      : '<i class="fa-solid fa-prescription-bottle-medical otc-stage-ph"></i>';
+    const priceHtml = r[4] != null
+      ? `<div class="otc-price-float">${{r[4]}} ج.م${{r[5] ? `<span class="otc-old-pr">${{r[5]}}</span>` : ''}}</div>`
+      : '';
+    const simTarget = esc((r[3] || r[2] || r[1] || '').replace(/'/g, ''));
+    return `
+      <div class="otc-card" style="animation-delay:${{Math.min(idx * 20, 220)}}ms;">
+        <div class="otc-stage">
+          <span class="otc-cat-float">${{esc(catAr)}}</span>
+          ${{imgHtml}}
+          ${{priceHtml}}
+        </div>
+        <div class="otc-body">
+          <div class="otc-ar">${{esc(r[1] || r[2])}}</div>
+          ${{r[2] ? `<div class="otc-en">${{esc(r[2])}}</div>` : ''}}
+          ${{r[3] ? `<div class="otc-act"><i class="fa-solid fa-atom"></i> ${{esc(r[3])}}</div>` : ''}}
+          ${{r[8] ? `<div style="font-size:11px;color:var(--muted);"><i class="fa-solid fa-building"></i> ${{esc(r[8])}}</div>` : ''}}
+          <div class="otc-actions">
+            <button class="det" onclick="openOtcDetail(${{idx}})"><i class="fa-solid fa-circle-info"></i> التفاصيل</button>
+            <button class="sim" onclick="findInEda('${{simTarget}}')"><i class="fa-solid fa-shuffle"></i> المثائل</button>
+          </div>
+        </div>
+      </div>`;
+  }}).join('') || '<div style="grid-column:1/-1;text-align:center;padding:42px;color:var(--muted);font-weight:700;">لا توجد منتجات مطابقة للبحث</div>';
+}}
+
+function openOtcDetail(idx) {{
+  const r = (window._otcSlice || [])[idx];
+  if (!r) return;
+  const cats = (window.OTC_META && window.OTC_META.categories) || [];
+  const catAr = cats[r[6]] ? cats[r[6]].ar : '';
+  const imEsc = esc((r[10] || '').replace(/'/g, ''));
+  $('otcModalTitle').innerHTML = `<i class="fa-solid fa-capsules"></i> ${{esc(r[1] || r[2])}}`;
+  $('otcModalBody').innerHTML = `
+    <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-bottom:14px;">
+      <div style="width:130px;height:130px;border-radius:16px;background:#fff;border:1px solid var(--border);display:grid;place-items:center;padding:8px;flex-shrink:0;">
+        ${{r[10] ? `<img src="${{imEsc}}" style="max-width:100%;max-height:100%;object-fit:contain;cursor:zoom-in;" onclick="openBoxLb('${{imEsc}}')">` : '<i class="fa-solid fa-capsules" style="font-size:40px;color:var(--primary);"></i>'}}
+      </div>
+      <div style="flex:1;min-width:200px;">
+        <div style="font-size:17px;font-weight:800;margin-bottom:4px;">${{esc(r[1])}}</div>
+        ${{r[2] ? `<div style="font-size:13.5px;color:var(--muted);direction:ltr;text-align:right;font-weight:700;margin-bottom:8px;">${{esc(r[2])}}</div>` : ''}}
+        <div class="lbl-row">
+          ${{r[4] != null ? `<span class="clbl clbl-price"><i class="fa-solid fa-coins"></i> السعر: ${{r[4]}} ج.م${{r[5] ? ` (كان ${{r[5]}})` : ''}}</span>` : ''}}
+          <span class="clbl clbl-active">${{esc(catAr)}}</span>
+          ${{r[7] ? `<span class="clbl clbl-frm">${{esc(r[7])}}</span>` : ''}}
+          ${{r[9] ? `<span class="clbl clbl-str"><i class="fa-solid fa-barcode"></i> ${{esc(r[9])}}</span>` : ''}}
+        </div>
+      </div>
+    </div>
+    ${{r[3] ? `<div class="confirm-diff"><b><i class="fa-solid fa-atom"></i> المادة الفعالة:</b><br><span style="direction:ltr;display:inline-block;">${{esc(r[3])}}</span></div>` : ''}}
+    ${{r[11] ? `<div class="confirm-diff"><b><i class="fa-solid fa-notes-medical"></i> دواعي الاستعمال / الوصف:</b><br>${{esc(r[11])}}</div>` : ''}}
+    ${{r[12] ? `<div class="confirm-diff"><b><i class="fa-solid fa-flask"></i> الفارماكولوجي:</b><br>${{esc(r[12])}}</div>` : ''}}
+    <div style="display:flex;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:8px;">
+      ${{r[8] ? `<span><b>الشركة:</b> ${{esc(r[8])}}</span>` : ''}}
+      ${{r[13] ? `<span><b>الوحدات:</b> ${{esc(r[13])}} ${{r[14] ? '/ ' + esc(r[14]) : ''}}</span>` : ''}}
+      <span><b>الكود:</b> ${{esc(r[0])}}</span>
+    </div>`;
+  const simTarget = esc((r[3] || r[2] || r[1] || '').replace(/'/g, ''));
+  $('otcModalFoot').innerHTML = `
+    <button class="soft-btn" onclick="closeOtcModal()">إغلاق</button>
+    <button class="pill active" onclick="closeOtcModal();findInEda('${{simTarget}}')"><i class="fa-solid fa-shuffle"></i> عرض المثائل في هيئة الدواء</button>`;
+  $('otcModal').classList.add('open');
+}}
+function closeOtcModal() {{ $('otcModal').classList.remove('open'); }}
+
+function dlOtc(fmt) {{
+  const rows = window.OTC_ROWS || [];
+  if (!rows.length) {{ toast('جاري تحميل كتالوج OTC — حاول بعد ثانيتين'); return; }}
+  const cats = (window.OTC_META && window.OTC_META.categories) || [];
+  const stamp = new Date().toISOString().slice(0, 10);
+  if (fmt === 'json') {{
+    const objs = rows.map(r => ({{
+      product_id: r[0], name_ar: r[1], name_en: r[2], active_ingredient: r[3],
+      price_egp: r[4], old_price_egp: r[5], category: cats[r[6]] ? cats[r[6]].ar : '',
+      subcategory: r[7], company: r[8], barcode: r[9], image_url: r[10], uses: r[11], pharmacology: r[12]
+    }}));
+    triggerDownload(`medlink_otc_catalog_41k_${{stamp}}.json`, JSON.stringify(objs), 'application/json;charset=utf-8');
+  }} else {{
+    const hdr = ['Product_ID','Name_AR','Name_EN','Active_Ingredient','Price_EGP','Old_Price_EGP','Category','Subcategory','Company','Barcode','Image_URL','Uses','Pharmacology'].join(',');
+    const lines = rows.map(r => [r[0],r[1],r[2],r[3],r[4]??'',r[5]??'',cats[r[6]]?cats[r[6]].ar:'',r[7],r[8],r[9],r[10],r[11],r[12]].map(csvCell).join(','));
+    triggerDownload(`medlink_otc_catalog_41k_${{stamp}}.csv`, '\\uFEFF' + [hdr, ...lines].join('\\r\\n'), 'text/csv;charset=utf-8');
+  }}
 }}
 
 /* ==================== PASSWORD-PROTECTED DOWNLOAD CENTER ==================== */
@@ -2019,6 +2356,15 @@ function renderDownloadCenter() {{
   $('metaAudit').innerHTML = `
     <span class="dl-chip"><i class="fa-solid fa-list-check"></i> ${{auditLog.length}} عملية مسجلة</span>
     <span class="dl-chip sz"><i class="fa-solid fa-hard-drive"></i> ${{fmtBytes(auditBytes)}}</span>`;
+
+  const otcMetaEl = $('metaOtc');
+  if (otcMetaEl) {{
+    const oTot = (window.OTC_META && window.OTC_META.total) || 41631;
+    const oImg = (window.OTC_META && window.OTC_META.with_images) || 30737;
+    otcMetaEl.innerHTML = `
+      <span class="dl-chip"><i class="fa-solid fa-store"></i> ${{oTot.toLocaleString()}} منتج • ${{oImg.toLocaleString()}} صورة</span>
+      <span class="dl-chip sz"><i class="fa-solid fa-hard-drive"></i> ~22 MB CSV / ~38 MB JSON</span>`;
+  }}
 
   $('auditLogWrap').innerHTML = auditLog.length
     ? auditLog.slice(0, 80).map(a => `
@@ -2295,7 +2641,7 @@ document.addEventListener('keydown', e => {{
     if (e.key === 'Escape') {{ closeEditModal(); closeConfirmModal(); }}
     return;
   }}
-  if (tab === 'eda' || tab === 'downloads' || rxMode !== 'focus') return;
+  if (tab === 'eda' || tab === 'downloads' || tab === 'otc' || rxMode !== 'focus') return;
   if (e.key === 'ArrowLeft') {{ e.preventDefault(); step(1); }}
   else if (e.key === 'ArrowRight') {{ e.preventDefault(); step(-1); }}
   else if (e.key === ' ') {{ e.preventDefault(); if (!quiz) toggleQuiz(); else reveal(); }}
@@ -2388,6 +2734,6 @@ initServerSync();
 
 
 if __name__ == "__main__":
-    html_out = render_luxury_atlas_html(541, 299, 82795, 1988)
+    html_out = render_luxury_atlas_html(541, 299, 82795, 1988, 41631)
     (OUT_DIR / "index.html").write_text(html_out, encoding="utf-8")
     print(f"LUXURY_ATLAS_READY | size={round((OUT_DIR/'index.html').stat().st_size/1024, 1)} KB")
