@@ -453,6 +453,49 @@ def render_luxury_atlas_html(sc_cnt: int, yp_cnt: int, eda_total: int, hf_cnt: i
   body.dark .clbl-dose   {{ background: rgba(20,184,166,0.18); color: #5EEAD4; border-color: rgba(20,184,166,0.35); }}
   body.dark .clbl-edited {{ background: rgba(139,92,246,0.22); color: #DDD6FE; border-color: rgba(139,92,246,0.4); }}
 
+  /* Separated Clickable Active Ingredient Pills */
+  .ing-wrap {{
+    display: flex; flex-wrap: wrap; gap: 6px; align-items: center; flex: 1 1 200px; min-width: 0;
+  }}
+  .ing-chip {{
+    display: inline-flex; align-items: center; gap: 5px; direction: ltr;
+    padding: 4px 10px; border-radius: 99px; font-size: 11.5px; font-weight: 700;
+    background: rgba(13,148,136,0.10); color: var(--primary-text);
+    border: 1px solid rgba(13,148,136,0.28); cursor: pointer; transition: 0.15s;
+    max-width: 100%; overflow-wrap: anywhere;
+  }}
+  .ing-chip:hover {{
+    background: #0D9488; color: #fff; border-color: #0D9488; transform: translateY(-1px);
+  }}
+  body.dark .ing-chip {{
+    background: rgba(20,184,166,0.15); color: #5EEAD4; border-color: rgba(20,184,166,0.34);
+  }}
+  body.dark .ing-chip:hover {{ background: #14B8A6; color: #042F2E; }}
+
+  /* Clean 3-Tab Download Center Sub-Navigation */
+  .dl-subtabs {{
+    display: flex; gap: 8px; flex-wrap: wrap; margin: 4px 0 18px 0;
+    padding: 6px; background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; box-shadow: var(--shadow);
+  }}
+  .dl-subtab {{
+    flex: 1 1 180px; border: none; background: transparent; color: var(--muted);
+    padding: 11px 14px; border-radius: 12px; font-family: inherit; font-size: 13.5px; font-weight: 800;
+    cursor: pointer; transition: 0.16s; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  }}
+  .dl-subtab:hover {{ background: var(--soft); color: var(--text); }}
+  .dl-subtab.active {{
+    background: linear-gradient(135deg, #0D9488, #4F46E5); color: #fff;
+    box-shadow: 0 5px 15px rgba(79,70,229,0.26);
+  }}
+  .dl-group-lbl {{
+    font-size: 11px; font-weight: 800; color: var(--muted); margin: 8px 0 5px 0;
+    display: flex; align-items: center; gap: 5px;
+  }}
+  .dl-btn.img-zip {{
+    background: linear-gradient(135deg, #D97706, #EA580C); color: #fff; border-color: transparent;
+  }}
+
   .med-footer {{
     display: flex; align-items: center; justify-content: space-between;
     gap: 10px; flex-wrap: wrap; padding-top: 8px; border-top: 1px dashed var(--border);
@@ -729,7 +772,50 @@ def render_luxury_atlas_html(sc_cnt: int, yp_cnt: int, eda_total: int, hf_cnt: i
     .med-idx {{ width: 26px; height: 26px; font-size: 12px; border-radius: 8px; }}
     .clbl {{ font-size: 11px; padding: 3px 8px; white-space: normal; line-height: 1.35; }}
     .med-active-txt {{ flex: 1 1 100%; min-width: 0; }}
-    .med-footer {{ flex-direction: column; align-items: stretch; gap: 8px; }}
+    /* Separated Clickable Active Ingredient Pills */
+  .ing-wrap {{
+    display: flex; flex-wrap: wrap; gap: 6px; align-items: center; flex: 1 1 200px; min-width: 0;
+  }}
+  .ing-chip {{
+    display: inline-flex; align-items: center; gap: 5px; direction: ltr;
+    padding: 4px 10px; border-radius: 99px; font-size: 11.5px; font-weight: 700;
+    background: rgba(13,148,136,0.10); color: var(--primary-text);
+    border: 1px solid rgba(13,148,136,0.28); cursor: pointer; transition: 0.15s;
+    max-width: 100%; overflow-wrap: anywhere;
+  }}
+  .ing-chip:hover {{
+    background: #0D9488; color: #fff; border-color: #0D9488; transform: translateY(-1px);
+  }}
+  body.dark .ing-chip {{
+    background: rgba(20,184,166,0.15); color: #5EEAD4; border-color: rgba(20,184,166,0.34);
+  }}
+  body.dark .ing-chip:hover {{ background: #14B8A6; color: #042F2E; }}
+
+  /* Clean 3-Tab Download Center Sub-Navigation */
+  .dl-subtabs {{
+    display: flex; gap: 8px; flex-wrap: wrap; margin: 4px 0 18px 0;
+    padding: 6px; background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; box-shadow: var(--shadow);
+  }}
+  .dl-subtab {{
+    flex: 1 1 180px; border: none; background: transparent; color: var(--muted);
+    padding: 11px 14px; border-radius: 12px; font-family: inherit; font-size: 13.5px; font-weight: 800;
+    cursor: pointer; transition: 0.16s; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  }}
+  .dl-subtab:hover {{ background: var(--soft); color: var(--text); }}
+  .dl-subtab.active {{
+    background: linear-gradient(135deg, #0D9488, #4F46E5); color: #fff;
+    box-shadow: 0 5px 15px rgba(79,70,229,0.26);
+  }}
+  .dl-group-lbl {{
+    font-size: 11px; font-weight: 800; color: var(--muted); margin: 8px 0 5px 0;
+    display: flex; align-items: center; gap: 5px;
+  }}
+  .dl-btn.img-zip {{
+    background: linear-gradient(135deg, #D97706, #EA580C); color: #fff; border-color: transparent;
+  }}
+
+  .med-footer {{ flex-direction: column; align-items: stretch; gap: 8px; }}
     .btn-alt-pill {{ justify-content: center; width: 100%; padding: 7px 12px; }}
     .ans-bottom-bar {{ flex-direction: column; align-items: stretch; }}
     .btn-add-drug, .btn-revert {{ width: 100%; justify-content: center; }}
@@ -1011,162 +1097,208 @@ def render_luxury_atlas_html(sc_cnt: int, yp_cnt: int, eda_total: int, hf_cnt: i
 
       <div class="dl-kpis" id="dlKpis"></div>
 
-      <!-- FULL MASTER BUNDLE HERO (ALL 2,828 IMAGES + ALL FORMATS + SQLITE SQL) -->
-      <div class="dl-hero">
-        <div style="flex:1;min-width:260px;">
-          <h3><i class="fa-solid fa-box-open" style="color:#5EEAD4;"></i> الحزمة الشاملة الكاملة ({sc_cnt + yp_cnt + hf_cnt:,} روشتة بالصور + قاعدة البيانات)</h3>
-          <p>ملف ZIP واحد منظم يضم كل صور <b>صحة كوم ({sc_cnt})</b> + <b>تليجرام ({yp_cnt})</b> + <b>Hugging Face ({hf_cnt:,})</b> في <code>images/</code> + ملفات <code>JSONL / JSON / CSV Excel / Qwen-VL</code> + ملف قاعدة بيانات <code>SQLite (.sql)</code> شامل أحدث تعديلات الصيادلة من Supabase!</p>
-          <div class="dl-meta-row" id="heroMetaChips"></div>
-        </div>
-        <div class="dl-btns" style="flex-direction:column;min-width:225px;">
-          <button class="dl-btn zip" style="padding:11px 16px;justify-content:center;font-size:13.5px;" onclick="dlZipBundle('combined')">
-            <i class="fa-solid fa-file-zipper"></i> تحميل الحزمة الكاملة ZIP (~116 MB)
-          </button>
-          <button class="dl-btn" style="background:rgba(255,255,255,0.14);color:#fff;border-color:rgba(255,255,255,0.24);justify-content:center;" onclick="dlDataset('combined','sql')">
-            <i class="fa-solid fa-database"></i> قاعدة البيانات SQLite (.sql) فقط
-          </button>
-        </div>
+      <!-- CLEAN 3-TAB NAVIGATION INSIDE DOWNLOAD CENTER ONLY -->
+      <div class="dl-subtabs">
+        <button id="dltAll" class="dl-subtab active" onclick="switchDlSub('all')"><i class="fa-solid fa-boxes-packing"></i> الحزم الشاملة (بضغطة واحدة)</button>
+        <button id="dltSrc" class="dl-subtab" onclick="switchDlSub('sources')"><i class="fa-solid fa-file-prescription"></i> حسب مصدر الروشتات</button>
+        <button id="dltDb" class="dl-subtab" onclick="switchDlSub('dbs')"><i class="fa-solid fa-database"></i> قواعد الأدوية والنسخ الاحتياطي</button>
       </div>
 
-      <div class="dl-grid">
-        <!-- 1. SehaCom -->
-        <div class="dl-card">
-          <div>
-            <h3><i class="fa-solid fa-file-prescription" style="color:#0D9488;"></i> روشتات صحة كوم (محدّثة)</h3>
-            <p>تشمل كل الـ {sc_cnt} روشتة المحلولة صيدلانيًا بالتعديلات الجديدة + حفظ <code>original_raw</code>.</p>
-            <div class="dl-meta-row" id="metaSehacom"></div>
+      <!-- SUB-TAB 1: ALL-IN-ONE BUNDLES -->
+      <div id="dlPaneAll">
+        <div class="dl-hero">
+          <div style="flex:1;min-width:260px;">
+            <h3><i class="fa-solid fa-box-open" style="color:#5EEAD4;"></i> حزمة الروشتات الشاملة الكاملة ({sc_cnt + yp_cnt + hf_cnt:,} روشتة)</h3>
+            <p>اختار تحميل <b>كل الصور فقط</b> في ملف ZIP، أو <b>الحزمة الكاملة</b> (كل الصور + Excel CSV + JSONL + JSON + Qwen-VL + SQLite <code>.sql</code>) شاملة أحدث تعديلات الصيادلة من Supabase!</p>
+            <div class="dl-meta-row" id="heroMetaChips"></div>
           </div>
-          <div class="dl-btns">
-            <button class="dl-btn zip" onclick="dlZipBundle('sehacom')"><i class="fa-solid fa-file-zipper"></i> ZIP بالصور (~17 MB)</button>
-            <button class="dl-btn primary" onclick="dlDataset('sehacom','jsonl')"><i class="fa-solid fa-download"></i> JSONL</button>
-            <button class="dl-btn" onclick="dlDataset('sehacom','json')"><i class="fa-solid fa-code"></i> JSON</button>
-            <button class="dl-btn" onclick="dlDataset('sehacom','csv')"><i class="fa-solid fa-file-excel"></i> CSV</button>
-            <button class="dl-btn" onclick="dlDataset('sehacom','sql')"><i class="fa-solid fa-database"></i> SQL</button>
+          <div class="dl-btns" style="flex-direction:column;min-width:250px;">
+            <button class="dl-btn zip" style="padding:11px 16px;justify-content:center;font-size:13.5px;" onclick="dlZipBundle('combined', false)">
+              <i class="fa-solid fa-file-zipper"></i> الكل: صور + Excel + DB (~116 MB)
+            </button>
+            <button class="dl-btn img-zip" style="padding:10px 16px;justify-content:center;font-size:13px;" onclick="dlZipBundle('combined', true)">
+              <i class="fa-regular fa-images"></i> كل صور الروشتات فقط ZIP ({sc_cnt + yp_cnt + hf_cnt:,} صورة)
+            </button>
           </div>
         </div>
 
-        <!-- 2. Telegram / YoPharma with Status Filter -->
-        <div class="dl-card">
-          <div>
-            <h3><i class="fa-brands fa-telegram" style="color:#2563EB;"></i> روشتات تليجرام (حسب الحالة)</h3>
-            <p>اختر الحالة المطلوبة وحمّل الصور والبيانات بالتعديلات والجرعات والتخصصات.</p>
-            <div class="dl-seg">
-              <button id="ypStAll" class="active" onclick="setDlYpMode('all')">الكل ({yp_cnt})</button>
-              <button id="ypStDone" onclick="setDlYpMode('Done')">دقيقة فقط Done</button>
-              <button id="ypStRev" onclick="setDlYpMode('Review')">للمراجعة Review</button>
+        <div class="dl-grid">
+          <div class="dl-card">
+            <div>
+              <h3><i class="fa-solid fa-robot" style="color:#7C3AED;"></i> ملفات البيانات الشاملة ({sc_cnt + yp_cnt + hf_cnt:,} روشتة — بدون صور)</h3>
+              <p>تحميل سريع جدًا لكل النصوص والأصناف والجرعات ومطابقة هيئة الدواء بكل الصيغ الجاهزة للتدريب أو Excel.</p>
+              <div class="dl-meta-row" id="metaCombined"></div>
             </div>
-            <div class="dl-meta-row" id="metaYopharma"></div>
-          </div>
-          <div class="dl-btns">
-            <button class="dl-btn zip" id="btnZipYp" onclick="dlZipBundle(getYpScope())"><i class="fa-solid fa-file-zipper"></i> ZIP بالصور</button>
-            <button class="dl-btn primary" onclick="dlDataset(getYpScope(),'jsonl')"><i class="fa-solid fa-download"></i> JSONL</button>
-            <button class="dl-btn" onclick="dlDataset(getYpScope(),'json')"><i class="fa-solid fa-code"></i> JSON</button>
-            <button class="dl-btn" onclick="dlDataset(getYpScope(),'csv')"><i class="fa-solid fa-file-excel"></i> CSV</button>
-            <button class="dl-btn" onclick="dlDataset(getYpScope(),'sql')"><i class="fa-solid fa-database"></i> SQL</button>
-          </div>
-        </div>
-
-        <!-- 2b. Hugging Face Rosheta Dataset -->
-        <div class="dl-card">
-          <div>
-            <h3><i class="fa-solid fa-face-smile-beam" style="color:#D97706;"></i> روشتات Hugging Face ({hf_cnt:,} روشتة)</h3>
-            <p>تشمل كل الـ {hf_cnt:,} روشتة مصرية فريدة بالتشخيص والجرعات وتقييم الوضوح + مطابقة EDA V2.</p>
-            <div class="dl-meta-row" id="metaHf"></div>
-          </div>
-          <div class="dl-btns">
-            <button class="dl-btn zip" onclick="dlZipBundle('huggingface')"><i class="fa-solid fa-file-zipper"></i> ZIP بالصور (~73 MB)</button>
-            <button class="dl-btn primary" onclick="dlDataset('huggingface','jsonl')"><i class="fa-solid fa-download"></i> JSONL</button>
-            <button class="dl-btn" onclick="dlDataset('huggingface','json')"><i class="fa-solid fa-code"></i> JSON</button>
-            <button class="dl-btn" onclick="dlDataset('huggingface','csv')"><i class="fa-solid fa-file-excel"></i> CSV</button>
-            <button class="dl-btn" onclick="dlDataset('huggingface','sql')"><i class="fa-solid fa-database"></i> SQL</button>
-          </div>
-        </div>
-
-        <!-- 3. Combined AI / Training Exports -->
-        <div class="dl-card">
-          <div>
-            <h3><i class="fa-solid fa-robot" style="color:#7C3AED;"></i> داتا التدريب المجمّعة ({sc_cnt + yp_cnt + hf_cnt:,} روشتة)</h3>
-            <p>دمج صحة كوم + تليجرام + Hugging Face بصيغ جاهزة للتدريب (Qwen2.5-VL + JSONL + CSV + SQL).</p>
-            <div class="dl-meta-row" id="metaCombined"></div>
-          </div>
-          <div class="dl-btns">
-            <button class="dl-btn qwen" onclick="dlDataset('combined','qwen')"><i class="fa-solid fa-wand-magic-sparkles"></i> Qwen-VL JSONL</button>
-            <button class="dl-btn primary" onclick="dlDataset('combined','jsonl')"><i class="fa-solid fa-download"></i> JSONL</button>
-            <button class="dl-btn" onclick="dlDataset('combined','json')"><i class="fa-solid fa-code"></i> JSON</button>
-            <button class="dl-btn" onclick="dlDataset('combined','csv')"><i class="fa-solid fa-file-excel"></i> CSV</button>
-            <button class="dl-btn" onclick="dlDataset('combined','sql')"><i class="fa-solid fa-database"></i> SQL</button>
-          </div>
-        </div>
-
-        <!-- 4. Pharmacist Edited Only -->
-        <div class="dl-card">
-          <div>
-            <h3><i class="fa-solid fa-user-check" style="color:#0D9488;"></i> الروشتات المُعدّلة صيدلانيًا فقط</h3>
-            <p>يصدّر فقط الروشتات اللي عدّلتها أو أضفت/حذفت فيها أصناف (بصورها أو بدون صور).</p>
-            <div class="dl-meta-row" id="metaEdited"></div>
-          </div>
-          <div class="dl-btns">
-            <button class="dl-btn zip" onclick="dlZipBundle('edited_only')"><i class="fa-solid fa-file-zipper"></i> ZIP بالصور</button>
-            <button class="dl-btn primary" onclick="dlDataset('edited_only','jsonl')"><i class="fa-solid fa-download"></i> JSONL</button>
-            <button class="dl-btn" onclick="dlDataset('edited_only','csv')"><i class="fa-solid fa-file-excel"></i> CSV</button>
-            <button class="dl-btn" onclick="dlDataset('edited_only','sql')"><i class="fa-solid fa-database"></i> SQL</button>
-          </div>
-        </div>
-
-        <!-- 5. Official EDA Master Database -->
-        <div class="dl-card">
-          <div>
-            <h3><i class="fa-solid fa-database" style="color:#0F766E;"></i> قاعدة هيئة الدواء المصرية ({eda_total:,})</h3>
-            <p>اختار القاعدة الكاملة أو الأدوية البشرية المتداولة فقط بصيغ Excel و JSON و SQLite.</p>
-            <div class="dl-seg">
-              <button id="edaDlAll" class="active" onclick="setDlEdaMode('all')">الكل ({eda_total:,})</button>
-              <button id="edaDlHuman" onclick="setDlEdaMode('human_mkt')">البشري المتداول فقط</button>
+            <div class="dl-btns">
+              <button class="dl-btn qwen" onclick="dlDataset('combined','qwen')"><i class="fa-solid fa-wand-magic-sparkles"></i> Qwen-VL JSONL</button>
+              <button class="dl-btn primary" onclick="dlDataset('combined','csv')"><i class="fa-solid fa-file-excel"></i> Excel CSV</button>
+              <button class="dl-btn" onclick="dlDataset('combined','jsonl')"><i class="fa-solid fa-download"></i> JSONL</button>
+              <button class="dl-btn" onclick="dlDataset('combined','json')"><i class="fa-solid fa-code"></i> JSON</button>
+              <button class="dl-btn" onclick="dlDataset('combined','sql')"><i class="fa-solid fa-database"></i> SQLite .sql</button>
             </div>
-            <div class="dl-meta-row" id="metaEda"></div>
           </div>
-          <div class="dl-btns">
-            <button class="dl-btn primary" onclick="dlEda('csv')"><i class="fa-solid fa-file-excel"></i> CSV (Excel)</button>
-            <button class="dl-btn" onclick="dlEda('json')"><i class="fa-solid fa-code"></i> JSON</button>
-            <button class="dl-btn" onclick="dlEda('sql')"><i class="fa-solid fa-database"></i> SQLite (.sql)</button>
-          </div>
-        </div>
 
-        <!-- 5b. Unified OTC & Pharmacy Catalog (41,631) -->
-        <div class="dl-card">
-          <div>
-            <h3><i class="fa-solid fa-store" style="color:#E11D48;"></i> كتالوج الأدوية والـ OTC ({otc_cnt:,} منتج)</h3>
-            <p>يضم كل الأسعار المحدّثة، الأسعار القديمة، الباركود، التصنيفات العلاجية، الفارماكولوجي وروابط الـ 30,737 صورة.</p>
-            <div class="dl-meta-row" id="metaOtc"></div>
+          <div class="dl-card">
+            <div>
+              <h3><i class="fa-solid fa-images" style="color:#0D9488;"></i> حزمة صور علب الأدوية (Drug Boxes)</h3>
+              <p>حمّل الـ <b>2,500 صورة علبة دواء</b> المستضافة محليًا المربوطة بالروشتات في ملف ZIP واحد، أو جدول روابط كل الـ <b>30,737 صورة</b> في الكتالوج.</p>
+              <div class="dl-meta-row" id="metaDrugBoxes"></div>
+            </div>
+            <div class="dl-btns">
+              <button class="dl-btn zip" onclick="dlDrugBoxesZip()"><i class="fa-solid fa-file-zipper"></i> تحميل 2,500 صورة علبة ZIP (~37 MB)</button>
+              <button class="dl-btn" onclick="dlDrugBoxLinksCsv()"><i class="fa-solid fa-file-excel"></i> جدول روابط 30,737 صورة (Excel CSV)</button>
+            </div>
           </div>
-          <div class="dl-btns">
-            <button class="dl-btn primary" onclick="dlOtc('csv')"><i class="fa-solid fa-file-excel"></i> OTC CSV (Excel)</button>
-            <button class="dl-btn" onclick="dlOtc('json')"><i class="fa-solid fa-code"></i> OTC JSON</button>
-          </div>
-        </div>
 
-        <!-- 6. Audit Log Backup / Import / Sync -->
-        <div class="dl-card">
-          <div>
-            <h3><i class="fa-solid fa-clock-rotate-left" style="color:#D97706;"></i> سجل التعديلات والمزامنة السحابية</h3>
-            <p>صدّر نسخة احتياطية من التعديلات، استورد تعديلات صيدلي آخر، أو اسحب آخر تحديثات Supabase الآن.</p>
-            <div class="dl-meta-row" id="metaAudit"></div>
-          </div>
-          <div class="dl-btns">
-            <button class="dl-btn primary" onclick="exportAuditBackup()"><i class="fa-solid fa-file-export"></i> تصدير JSON</button>
-            <label class="dl-btn" style="cursor:pointer;"><i class="fa-solid fa-file-import"></i> استيراد JSON
-              <input type="file" accept=".json" style="display:none;" onchange="importAuditBackup(event)">
-            </label>
-            <button class="dl-btn" onclick="initServerSync().then(() => {{ renderDownloadCenter(); toast('تم تحديث التعديلات من السحابة'); }})"><i class="fa-solid fa-rotate"></i> مزامنة الآن</button>
+          <div class="dl-card">
+            <div>
+              <h3><i class="fa-solid fa-user-check" style="color:#2563EB;"></i> الروشتات المُعدّلة صيدلانيًا فقط</h3>
+              <p>يصدّر فقط الروشتات اللي عدّلتها أو أضفت/حذفت فيها أصناف (صور فقط، أو صور + داتا، أو جداول فقط).</p>
+              <div class="dl-meta-row" id="metaEdited"></div>
+            </div>
+            <div class="dl-btns">
+              <button class="dl-btn zip" onclick="dlZipBundle('edited_only', false)"><i class="fa-solid fa-file-zipper"></i> صور + داتا ZIP</button>
+              <button class="dl-btn img-zip" onclick="dlZipBundle('edited_only', true)"><i class="fa-regular fa-images"></i> صور فقط ZIP</button>
+              <button class="dl-btn primary" onclick="dlDataset('edited_only','csv')"><i class="fa-solid fa-file-excel"></i> CSV</button>
+              <button class="dl-btn" onclick="dlDataset('edited_only','jsonl')"><i class="fa-solid fa-download"></i> JSONL</button>
+              <button class="dl-btn" onclick="dlDataset('edited_only','sql')"><i class="fa-solid fa-database"></i> SQL</button>
+            </div>
           </div>
         </div>
       </div>
 
-      <div class="card" style="padding:18px 20px;">
-        <h3 style="margin:0 0 12px 0;font-size:15.5px;display:flex;align-items:center;gap:8px;">
-          <i class="fa-solid fa-list-check" style="color:var(--primary);"></i>
-          آخر التعديلات المسجلة في سجل المراجعة (Audit Log)
-        </h3>
-        <div id="auditLogWrap" style="max-height:280px;overflow-y:auto;"></div>
+      <!-- SUB-TAB 2: BY PRESCRIPTION SOURCE -->
+      <div id="dlPaneSources" class="hidden">
+        <div class="dl-grid">
+          <div class="dl-card">
+            <div>
+              <h3><i class="fa-solid fa-file-prescription" style="color:#0D9488;"></i> روشتات صحة كوم ({sc_cnt} روشتة)</h3>
+              <p>كل الـ {sc_cnt} روشتة المحلولة صيدلانيًا بالتعديلات الجديدة + حفظ <code>original_raw</code>.</p>
+              <div class="dl-meta-row" id="metaSehacom"></div>
+            </div>
+            <div>
+              <div class="dl-group-lbl"><i class="fa-solid fa-file-zipper"></i> تحميل بالصور (ZIP):</div>
+              <div class="dl-btns" style="margin-bottom:8px;">
+                <button class="dl-btn zip" onclick="dlZipBundle('sehacom', false)"><i class="fa-solid fa-box-open"></i> كامل (صور + Excel + DB)</button>
+                <button class="dl-btn img-zip" onclick="dlZipBundle('sehacom', true)"><i class="fa-regular fa-images"></i> صور فقط ZIP</button>
+              </div>
+              <div class="dl-group-lbl"><i class="fa-solid fa-table"></i> ملفات البيانات فقط:</div>
+              <div class="dl-btns">
+                <button class="dl-btn primary" onclick="dlDataset('sehacom','csv')"><i class="fa-solid fa-file-excel"></i> Excel CSV</button>
+                <button class="dl-btn" onclick="dlDataset('sehacom','jsonl')">JSONL</button>
+                <button class="dl-btn" onclick="dlDataset('sehacom','json')">JSON</button>
+                <button class="dl-btn" onclick="dlDataset('sehacom','sql')">SQLite .sql</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="dl-card">
+            <div>
+              <h3><i class="fa-brands fa-telegram" style="color:#2563EB;"></i> روشتات تليجرام ({yp_cnt} روشتة)</h3>
+              <p>فلتر حسب الحالة وحمّل الصور والبيانات بالتعديلات والجرعات والتخصصات.</p>
+              <div class="dl-seg">
+                <button id="ypStAll" class="active" onclick="setDlYpMode('all')">الكل ({yp_cnt})</button>
+                <button id="ypStDone" onclick="setDlYpMode('Done')">دقيقة فقط</button>
+                <button id="ypStRev" onclick="setDlYpMode('Review')">للمراجعة</button>
+              </div>
+              <div class="dl-meta-row" id="metaYopharma"></div>
+            </div>
+            <div>
+              <div class="dl-group-lbl"><i class="fa-solid fa-file-zipper"></i> تحميل بالصور (ZIP):</div>
+              <div class="dl-btns" style="margin-bottom:8px;">
+                <button class="dl-btn zip" id="btnZipYp" onclick="dlZipBundle(getYpScope(), false)"><i class="fa-solid fa-box-open"></i> كامل (صور + Excel + DB)</button>
+                <button class="dl-btn img-zip" onclick="dlZipBundle(getYpScope(), true)"><i class="fa-regular fa-images"></i> صور فقط ZIP</button>
+              </div>
+              <div class="dl-group-lbl"><i class="fa-solid fa-table"></i> ملفات البيانات فقط:</div>
+              <div class="dl-btns">
+                <button class="dl-btn primary" onclick="dlDataset(getYpScope(),'csv')"><i class="fa-solid fa-file-excel"></i> Excel CSV</button>
+                <button class="dl-btn" onclick="dlDataset(getYpScope(),'jsonl')">JSONL</button>
+                <button class="dl-btn" onclick="dlDataset(getYpScope(),'json')">JSON</button>
+                <button class="dl-btn" onclick="dlDataset(getYpScope(),'sql')">SQLite .sql</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="dl-card">
+            <div>
+              <h3><i class="fa-solid fa-face-smile-beam" style="color:#D97706;"></i> روشتات Hugging Face ({hf_cnt:,} روشتة)</h3>
+              <p>كل الـ {hf_cnt:,} روشتة مصرية فريدة بالتشخيص والجرعات وتقييم الوضوح + مطابقة EDA V2.</p>
+              <div class="dl-meta-row" id="metaHf"></div>
+            </div>
+            <div>
+              <div class="dl-group-lbl"><i class="fa-solid fa-file-zipper"></i> تحميل بالصور (ZIP):</div>
+              <div class="dl-btns" style="margin-bottom:8px;">
+                <button class="dl-btn zip" onclick="dlZipBundle('huggingface', false)"><i class="fa-solid fa-box-open"></i> كامل (صور + Excel + DB ~73 MB)</button>
+                <button class="dl-btn img-zip" onclick="dlZipBundle('huggingface', true)"><i class="fa-regular fa-images"></i> صور فقط ZIP</button>
+              </div>
+              <div class="dl-group-lbl"><i class="fa-solid fa-table"></i> ملفات البيانات فقط:</div>
+              <div class="dl-btns">
+                <button class="dl-btn primary" onclick="dlDataset('huggingface','csv')"><i class="fa-solid fa-file-excel"></i> Excel CSV</button>
+                <button class="dl-btn" onclick="dlDataset('huggingface','jsonl')">JSONL</button>
+                <button class="dl-btn" onclick="dlDataset('huggingface','json')">JSON</button>
+                <button class="dl-btn" onclick="dlDataset('huggingface','sql')">SQLite .sql</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-TAB 3: DRUG DATABASES & AUDIT BACKUP -->
+      <div id="dlPaneDbs" class="hidden">
+        <div class="dl-grid">
+          <div class="dl-card">
+            <div>
+              <h3><i class="fa-solid fa-database" style="color:#0F766E;"></i> قاعدة هيئة الدواء المصرية ({eda_total:,})</h3>
+              <p>مثرية بأسعار السوق المحدّثة وروابط الصور — اختار القاعدة الكاملة أو البشري المتداول فقط.</p>
+              <div class="dl-seg">
+                <button id="edaDlAll" class="active" onclick="setDlEdaMode('all')">الكل ({eda_total:,})</button>
+                <button id="edaDlHuman" onclick="setDlEdaMode('human_mkt')">البشري المتداول (8,649)</button>
+              </div>
+              <div class="dl-meta-row" id="metaEda"></div>
+            </div>
+            <div class="dl-btns">
+              <button class="dl-btn primary" onclick="dlEda('csv')"><i class="fa-solid fa-file-excel"></i> Excel CSV</button>
+              <button class="dl-btn" onclick="dlEda('json')"><i class="fa-solid fa-code"></i> JSON</button>
+              <button class="dl-btn" onclick="dlEda('sql')"><i class="fa-solid fa-database"></i> SQLite (.sql)</button>
+            </div>
+          </div>
+
+          <div class="dl-card">
+            <div>
+              <h3><i class="fa-solid fa-store" style="color:#E11D48;"></i> كتالوج الأدوية والـ OTC ({otc_cnt:,} منتج)</h3>
+              <p>يضم الأسعار الحالية والقديمة والباركود والتصنيفات والفارماكولوجي وروابط الـ 30,737 صورة علبة.</p>
+              <div class="dl-meta-row" id="metaOtc"></div>
+            </div>
+            <div class="dl-btns">
+              <button class="dl-btn primary" onclick="dlOtc('csv')"><i class="fa-solid fa-file-excel"></i> Excel CSV</button>
+              <button class="dl-btn" onclick="dlOtc('json')"><i class="fa-solid fa-code"></i> JSON</button>
+              <button class="dl-btn" onclick="dlOtc('sql')"><i class="fa-solid fa-database"></i> SQLite (.sql)</button>
+            </div>
+          </div>
+
+          <div class="dl-card">
+            <div>
+              <h3><i class="fa-solid fa-clock-rotate-left" style="color:#D97706;"></i> سجل التعديلات والمزامنة السحابية</h3>
+              <p>صدّر نسخة احتياطية من تعديلات الصيادلة، استورد ملفًا من جهاز آخر، أو اسحب آخر تحديثات Supabase.</p>
+              <div class="dl-meta-row" id="metaAudit"></div>
+            </div>
+            <div class="dl-btns">
+              <button class="dl-btn primary" onclick="exportAuditBackup()"><i class="fa-solid fa-file-export"></i> تصدير JSON</button>
+              <label class="dl-btn" style="cursor:pointer;"><i class="fa-solid fa-file-import"></i> استيراد JSON
+                <input type="file" accept=".json" style="display:none;" onchange="importAuditBackup(event)">
+              </label>
+              <button class="dl-btn" onclick="initServerSync().then(() => {{ renderDownloadCenter(); toast('تم تحديث التعديلات من السحابة'); }})"><i class="fa-solid fa-rotate"></i> مزامنة الآن</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="padding:18px 20px;">
+          <h3 style="margin:0 0 12px 0;font-size:15.5px;display:flex;align-items:center;gap:8px;">
+            <i class="fa-solid fa-list-check" style="color:var(--primary);"></i>
+            آخر التعديلات المسجلة في سجل المراجعة (Audit Log)
+          </h3>
+          <div id="auditLogWrap" style="max-height:280px;overflow-y:auto;"></div>
+        </div>
       </div>
     </div>
   </section>
@@ -1261,12 +1393,12 @@ def render_luxury_atlas_html(sc_cnt: int, yp_cnt: int, eda_total: int, hf_cnt: i
 <div id="lb" onclick="closeLb()"><img id="lbImg" src=""></div>
 <div id="toast" class="toast"></div>
 
-<script src="data/sehacom_data.js"></script>
-<script src="data/yopharma_api_data.js"></script>
-<script src="data/hf_data.js"></script>
-<script src="data/eda_master_data.js"></script>
-<script defer src="data/otc_store_data.js"></script>
-<script src="data/supabase_config.js"></script>
+<script src="data/sehacom_data.js?v=20270101_4"></script>
+<script src="data/yopharma_api_data.js?v=20270101_4"></script>
+<script src="data/hf_data.js?v=20270101_4"></script>
+<script src="data/eda_master_data.js?v=20270101_4"></script>
+<script defer src="data/otc_store_data.js?v=20270101_4"></script>
+<script src="data/supabase_config.js?v=20270101_4"></script>
 <script>
 /* Compact Pure-JS SHA-256 (works 100% offline on file:/// as well as http://!) */
 function sha256Hex(str) {{
@@ -1757,16 +1889,24 @@ function renderFocus() {{
     if (d.edited) labels.push('<span class="clbl clbl-edited"><i class="fa-solid fa-pen"></i> مُعدّل</span>');
 
     const qTarget = esc((d.ac || d.tn || d.n || '').replace(/'/g, ''));
-    const activeHtml = d.ac
-      ? `<div class="med-active-txt"><i class="fa-solid fa-atom" style="color:var(--primary);"></i><span>${{esc(d.ac)}}</span></div>`
+    const acParts = String(d.ac || '').split(/\\s*[;\\n]+\\s*|\\s+\\+\\s+/).map(s => s.trim()).filter(Boolean);
+    const activeHtml = acParts.length
+      ? `<div class="ing-wrap">${{acParts.map(p => {{
+          const pEsc = esc(p.replace(/'/g, ''));
+          return `<span class="ing-chip" title="اضغط للبحث عن مثائل هذه المادة" onclick="findInEda('${{pEsc}}')"><i class="fa-solid fa-atom"></i> ${{esc(p)}}</span>`;
+        }}).join('')}}</div>`
       : '<div class="med-active-txt"><i class="fa-solid fa-atom" style="opacity:0.4;"></i><span style="opacity:0.6;">المادة الفعالة غير مسجلة</span></div>';
 
     const boxSrc = d.im || d.imu || '';
     const boxEsc = esc(boxSrc.replace(/'/g, ''));
+    const backupEsc = esc((d.im && d.imu ? d.imu : '').replace(/'/g, ''));
     const fallbackIco = '<div class="med-thumb-fallback"><i class="fa-solid fa-capsules"></i></div>';
+    const onErrJs = backupEsc
+      ? `if(!this.dataset.fb){{this.dataset.fb='1';this.src='${{backupEsc}}';}}else{{this.outerHTML='<div class=med-thumb-fallback><i class=\\'fa-solid fa-capsules\\'></i></div>';}}`
+      : `this.outerHTML='<div class=med-thumb-fallback><i class=\\'fa-solid fa-capsules\\'></i></div>'`;
     const thumbHtml = boxSrc
       ? `<div class="med-thumb-wrap">
-           <img class="med-thumb-img" src="${{boxEsc}}" loading="lazy" alt="${{esc(d.n)}}" onclick="openBoxLb('${{boxEsc}}')" onerror="this.outerHTML='<div class=med-thumb-fallback><i class=\\'fa-solid fa-capsules\\'></i></div>'">
+           <img class="med-thumb-img" src="${{boxEsc}}" referrerpolicy="no-referrer" loading="lazy" alt="${{esc(d.n)}}" onclick="openBoxLb(this.src)" onerror="${{onErrJs}}">
            <span class="med-num-badge">#${{k + 1}}</span>
          </div>`
       : `<div class="med-thumb-wrap">${{fallbackIco}}<span class="med-num-badge">#${{k + 1}}</span></div>`;
@@ -2044,7 +2184,7 @@ function renderEda() {{
     const imSrc = r[9] || '';
     const imEsc = esc(imSrc.replace(/'/g, ''));
     const edaThumb = imSrc
-      ? `<img class="eda-thumb" src="${{imEsc}}" loading="lazy" alt="${{esc(r[0])}}" onclick="openBoxLb('${{imEsc}}')" onerror="this.outerHTML='<div class=eda-thumb-ph><i class=\\'fa-solid fa-pills\\'></i></div>'">`
+      ? `<img class="eda-thumb" src="${{imEsc}}" referrerpolicy="no-referrer" loading="lazy" alt="${{esc(r[0])}}" onclick="openBoxLb(this.src)" onerror="this.outerHTML='<div class=eda-thumb-ph><i class=\\'fa-solid fa-pills\\'></i></div>'">`
       : '<div class="eda-thumb-ph"><i class="fa-solid fa-pills"></i></div>';
     return `
       <tr>
@@ -2128,7 +2268,7 @@ function renderOtcGrid() {{
     const catAr = cats[r[6]] ? cats[r[6]].ar : '';
     const imEsc = esc((r[10] || '').replace(/'/g, ''));
     const imgHtml = r[10]
-      ? `<img src="${{imEsc}}" loading="lazy" alt="${{esc(r[1] || r[2])}}" onclick="openBoxLb('${{imEsc}}')" onerror="this.outerHTML='<i class=\\'fa-solid fa-prescription-bottle-medical otc-stage-ph\\'></i>'">`
+      ? `<img src="${{imEsc}}" referrerpolicy="no-referrer" loading="lazy" alt="${{esc(r[1] || r[2])}}" onclick="openBoxLb(this.src)" onerror="this.outerHTML='<i class=\\'fa-solid fa-prescription-bottle-medical otc-stage-ph\\'></i>'">`
       : '<i class="fa-solid fa-prescription-bottle-medical otc-stage-ph"></i>';
     const priceHtml = r[4] != null
       ? `<div class="otc-price-float">${{r[4]}} ج.م${{r[5] ? `<span class="otc-old-pr">${{r[5]}}</span>` : ''}}</div>`
@@ -2165,7 +2305,7 @@ function openOtcDetail(idx) {{
   $('otcModalBody').innerHTML = `
     <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-bottom:14px;">
       <div style="width:130px;height:130px;border-radius:16px;background:#fff;border:1px solid var(--border);display:grid;place-items:center;padding:8px;flex-shrink:0;">
-        ${{r[10] ? `<img src="${{imEsc}}" style="max-width:100%;max-height:100%;object-fit:contain;cursor:zoom-in;" onclick="openBoxLb('${{imEsc}}')">` : '<i class="fa-solid fa-capsules" style="font-size:40px;color:var(--primary);"></i>'}}
+        ${{r[10] ? `<img src="${{imEsc}}" referrerpolicy="no-referrer" style="max-width:100%;max-height:100%;object-fit:contain;cursor:zoom-in;" onclick="openBoxLb(this.src)">` : '<i class="fa-solid fa-capsules" style="font-size:40px;color:var(--primary);"></i>'}}
       </div>
       <div style="flex:1;min-width:200px;">
         <div style="font-size:17px;font-weight:800;margin-bottom:4px;">${{esc(r[1])}}</div>
@@ -2206,11 +2346,97 @@ function dlOtc(fmt) {{
       subcategory: r[7], company: r[8], barcode: r[9], image_url: r[10], uses: r[11], pharmacology: r[12]
     }}));
     triggerDownload(`medlink_otc_catalog_41k_${{stamp}}.json`, JSON.stringify(objs), 'application/json;charset=utf-8');
+  }} else if (fmt === 'sql') {{
+    const lines = [
+      `-- MedLink Unified OTC & Drug Catalog SQLite Dump (${{rows.length}} products)`,
+      'BEGIN TRANSACTION;',
+      'CREATE TABLE IF NOT EXISTS otc_products (product_id TEXT PRIMARY KEY, name_ar TEXT, name_en TEXT, active_ingredient TEXT, price_egp REAL, old_price_egp REAL, category TEXT, subcategory TEXT, company TEXT, barcode TEXT, image_url TEXT, uses TEXT, pharmacology TEXT);'
+    ];
+    for (let i = 0; i < rows.length; i++) {{
+      const r = rows[i];
+      lines.push(`INSERT OR REPLACE INTO otc_products VALUES (${{sqlStr(r[0])}},${{sqlStr(r[1])}},${{sqlStr(r[2])}},${{sqlStr(r[3])}},${{r[4]==null?'NULL':Number(r[4])}},${{r[5]==null?'NULL':Number(r[5])}},${{sqlStr(cats[r[6]]?cats[r[6]].ar:'')}},${{sqlStr(r[7])}},${{sqlStr(r[8])}},${{sqlStr(r[9])}},${{sqlStr(r[10])}},${{sqlStr(r[11])}},${{sqlStr(r[12])}});`);
+    }}
+    lines.push('COMMIT;');
+    triggerDownload(`medlink_otc_catalog_41k_sqlite_${{stamp}}.sql`, lines.join('\\n') + '\\n', 'application/sql;charset=utf-8');
   }} else {{
     const hdr = ['Product_ID','Name_AR','Name_EN','Active_Ingredient','Price_EGP','Old_Price_EGP','Category','Subcategory','Company','Barcode','Image_URL','Uses','Pharmacology'].join(',');
     const lines = rows.map(r => [r[0],r[1],r[2],r[3],r[4]??'',r[5]??'',cats[r[6]]?cats[r[6]].ar:'',r[7],r[8],r[9],r[10],r[11],r[12]].map(csvCell).join(','));
     triggerDownload(`medlink_otc_catalog_41k_${{stamp}}.csv`, '\\uFEFF' + [hdr, ...lines].join('\\r\\n'), 'text/csv;charset=utf-8');
   }}
+}}
+
+function switchDlSub(sub) {{
+  $('dltAll').classList.toggle('active', sub === 'all');
+  $('dltSrc').classList.toggle('active', sub === 'sources');
+  $('dltDb').classList.toggle('active', sub === 'dbs');
+  $('dlPaneAll').classList.toggle('hidden', sub !== 'all');
+  $('dlPaneSources').classList.toggle('hidden', sub !== 'sources');
+  $('dlPaneDbs').classList.toggle('hidden', sub !== 'dbs');
+}}
+
+function collectUniqueLocalDrugBoxes() {{
+  const map = new Map();
+  ['SEHACOM_ITEMS', 'YOPHARMA_ITEMS', 'HF_ITEMS'].forEach(k => {{
+    (window[k] || []).forEach(it => {{
+      (it.m || []).forEach(m => {{
+        if (m.im && m.im.startsWith('images_drugs/')) {{
+          const fn = m.im.split('/').pop();
+          if (!map.has(fn)) map.set(fn, m.im);
+        }}
+      }});
+    }});
+  }});
+  return Array.from(map.entries());
+}}
+
+async function dlDrugBoxesZip() {{
+  if (typeof JSZip === 'undefined') {{ toast('مكتبة ضغط ZIP تحتاج اتصالاً بالإنترنت'); return; }}
+  const list = collectUniqueLocalDrugBoxes();
+  if (!list.length) {{ toast('لا توجد صور علب محلية'); return; }}
+  zipCancelled = false;
+  $('zipModal').classList.add('open');
+  $('zipBar').style.width = '2%';
+  $('zipStatus').textContent = `جاري تجميع ${{list.length.toLocaleString()}} صورة علبة دواء (WebP)...`;
+  $('zipSub').textContent = `0 / ${{list.length}}`;
+
+  const zip = new JSZip();
+  let done = 0, failed = 0, bytesLoaded = 0;
+  const CONC = 16;
+  for (let i = 0; i < list.length; i += CONC) {{
+    if (zipCancelled) return;
+    const chunk = list.slice(i, i + CONC);
+    await Promise.all(chunk.map(async ([fn, url]) => {{
+      try {{
+        const resp = await fetch(url);
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        const buf = await resp.arrayBuffer();
+        bytesLoaded += buf.byteLength;
+        zip.file('DrugBoxes/' + fn, buf, {{ binary: true }});
+      }} catch (e) {{ failed++; }}
+      finally {{ done++; }}
+    }}));
+    $('zipBar').style.width = Math.round((done / list.length) * 85) + '%';
+    $('zipSub').textContent = `${{done}} / ${{list.length}} boxes (${{fmtBytes(bytesLoaded)}}${{failed ? ' • failed: ' + failed : ''}})`;
+  }}
+  if (zipCancelled) return;
+  $('zipStatus').textContent = 'جاري إنشاء ملف ZIP لصور العلب...';
+  const blob = await zip.generateAsync({{ type: 'blob', compression: 'STORE' }}, meta => {{
+    $('zipBar').style.width = (85 + Math.round(meta.percent * 0.15)) + '%';
+  }});
+  if (zipCancelled) return;
+  $('zipModal').classList.remove('open');
+  const stamp = new Date().toISOString().slice(0, 10);
+  triggerDownload(`MedLink_Drug_Boxes_${{list.length}}_${{stamp}}.zip`, blob, 'application/zip');
+}}
+
+function dlDrugBoxLinksCsv() {{
+  const rows = (window.OTC_ROWS || []).filter(r => r[10]);
+  if (!rows.length) {{ toast('جاري تحميل كتالوج OTC — حاول بعد ثانيتين'); return; }}
+  const cats = (window.OTC_META && window.OTC_META.categories) || [];
+  const stamp = new Date().toISOString().slice(0, 10);
+  const hdr = ['Product_ID','Name_AR','Name_EN','Price_EGP','Category','Barcode','Image_URL'].join(',');
+  const lines = rows.map(r => [r[0],r[1],r[2],r[4]??'',cats[r[6]]?cats[r[6]].ar:'',r[9],r[10]].map(csvCell).join(','));
+  triggerDownload(`medlink_drug_box_images_30k_${{stamp}}.csv`, '\\uFEFF' + [hdr, ...lines].join('\\r\\n'), 'text/csv;charset=utf-8');
 }}
 
 /* ==================== PASSWORD-PROTECTED DOWNLOAD CENTER ==================== */
@@ -2363,7 +2589,15 @@ function renderDownloadCenter() {{
     const oImg = (window.OTC_META && window.OTC_META.with_images) || 30737;
     otcMetaEl.innerHTML = `
       <span class="dl-chip"><i class="fa-solid fa-store"></i> ${{oTot.toLocaleString()}} منتج • ${{oImg.toLocaleString()}} صورة</span>
-      <span class="dl-chip sz"><i class="fa-solid fa-hard-drive"></i> ~22 MB CSV / ~38 MB JSON</span>`;
+      <span class="dl-chip sz"><i class="fa-solid fa-hard-drive"></i> ~22 MB CSV / ~38 MB JSON</span>
+      <span class="dl-chip fmt">Excel CSV • JSON • SQLite .sql</span>`;
+  }}
+  const boxMetaEl = $('metaDrugBoxes');
+  if (boxMetaEl) {{
+    const bxCnt = collectUniqueLocalDrugBoxes().length;
+    boxMetaEl.innerHTML = `
+      <span class="dl-chip"><i class="fa-regular fa-images"></i> ${{bxCnt.toLocaleString()}} صورة محلية + 30,737 بالكتالوج</span>
+      <span class="dl-chip sz"><i class="fa-solid fa-hard-drive"></i> ZIP المحلي: ~37.2 MB</span>`;
   }}
 
   $('auditLogWrap').innerHTML = auditLog.length
@@ -2511,7 +2745,7 @@ function cancelZipPack() {{
   toast('تم إلغاء تجهيز الـ ZIP');
 }}
 
-async function dlZipBundle(scope) {{
+async function dlZipBundle(scope, imagesOnly) {{
   if (typeof JSZip === 'undefined') {{
     toast('مكتبة ضغط ZIP تحتاج اتصالاً بالإنترنت — يمكنك تحميل JSONL/CSV/SQL أوفلاين فورًا');
     return;
@@ -2522,22 +2756,25 @@ async function dlZipBundle(scope) {{
   zipCancelled = false;
   $('zipModal').classList.add('open');
   $('zipBar').style.width = '2%';
-  $('zipStatus').textContent = `جاري تجميع ${{recs.length}} صورة وملفات قاعدة البيانات...`;
+  $('zipStatus').textContent = imagesOnly
+    ? `جاري تجميع ${{recs.length.toLocaleString()}} صورة فقط (ZIP)...`
+    : `جاري تجميع ${{recs.length.toLocaleString()}} صورة + ملفات Excel وقاعدة البيانات...`;
   $('zipSub').textContent = `0 / ${{recs.length}} images`;
 
   const zip = new JSZip();
   const cleanRecs = recs.map(({{ web_img_url, ...rest }}) => rest);
   const stamp = new Date().toISOString().slice(0, 10);
 
-  // Add all annotation formats + SQLite SQL dump + README
-  zip.file(`annotations/medlink_${{scope}}.jsonl`, cleanRecs.map(r => JSON.stringify(r)).join('\\n') + '\\n');
-  zip.file(`annotations/medlink_${{scope}}.json`, JSON.stringify(cleanRecs, null, 2));
-  zip.file(`annotations/medlink_${{scope}}_excel.csv`, buildCsvText(cleanRecs));
-  zip.file(`annotations/medlink_${{scope}}_qwen_vl.jsonl`, buildQwenJsonl(cleanRecs));
-  zip.file(`database/medlink_${{scope}}_sqlite.sql`, buildSqlDump(cleanRecs));
-  zip.file('README.txt',
-    `MedLink AI Dataset Bundle (${{scope}})\\nGenerated: ${{new Date().toISOString()}}\\nTotal Prescriptions: ${{recs.length}}\\n\\nStructure:\\n- images/SehaCom/ & images/YoPharma/\\n- annotations/ (JSONL, JSON, CSV Excel UTF-8, Qwen-VL Chat JSONL)\\n- database/medlink_${{scope}}_sqlite.sql (Import via: sqlite3 medlink.db < medlink_${{scope}}_sqlite.sql)\\n`
-  );
+  if (!imagesOnly) {{
+    zip.file(`annotations/medlink_${{scope}}.jsonl`, cleanRecs.map(r => JSON.stringify(r)).join('\\n') + '\\n');
+    zip.file(`annotations/medlink_${{scope}}.json`, JSON.stringify(cleanRecs, null, 2));
+    zip.file(`annotations/medlink_${{scope}}_excel.csv`, buildCsvText(cleanRecs));
+    zip.file(`annotations/medlink_${{scope}}_qwen_vl.jsonl`, buildQwenJsonl(cleanRecs));
+    zip.file(`database/medlink_${{scope}}_sqlite.sql`, buildSqlDump(cleanRecs));
+    zip.file('README.txt',
+      `MedLink AI Dataset Bundle (${{scope}})\\nGenerated: ${{new Date().toISOString()}}\\nTotal Prescriptions: ${{recs.length}}\\n\\nStructure:\\n- images/SehaCom/, images/YoPharma/, images/HuggingFace/\\n- annotations/ (JSONL, JSON, CSV Excel UTF-8, Qwen-VL Chat JSONL)\\n- database/medlink_${{scope}}_sqlite.sql (Import via: sqlite3 medlink.db < medlink_${{scope}}_sqlite.sql)\\n`
+    );
+  }}
 
   // Fetch images in fast parallel batches of 12
   let done = 0, failed = 0, bytesLoaded = 0;
@@ -2571,7 +2808,8 @@ async function dlZipBundle(scope) {{
 
   if (zipCancelled) return;
   $('zipModal').classList.remove('open');
-  triggerDownload(`MedLink_${{scope}}_${{recs.length}}Rx_${{stamp}}.zip`, blob, 'application/zip');
+  const suffix = imagesOnly ? 'ImagesOnly' : 'FullBundle';
+  triggerDownload(`MedLink_${{scope}}_${{suffix}}_${{recs.length}}Rx_${{stamp}}.zip`, blob, 'application/zip');
 }}
 
 function dlEda(fmt) {{
