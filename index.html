@@ -280,6 +280,7 @@
   }
   .med-card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(15,23,42,0.08); }
   .med-card.st-exact { border-right-color: #10B981; }
+  .med-card.st-market { border-right-color: #0284C7; }
   .med-card.st-fuzzy { border-right-color: #F59E0B; }
   .med-card.st-active { border-right-color: #6366F1; }
   .med-card.st-unm { border-right-color: #F43F5E; }
@@ -417,6 +418,7 @@
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .clbl-exact  { background: #DCFCE7; color: #15803D; border: 1px solid #86EFAC; }
+  .clbl-market { background: #E0F2FE; color: #0369A1; border: 1px solid #7DD3FC; }
   .clbl-fuzzy  { background: #FEF3C7; color: #B45309; border: 1px solid #FDE68A; }
   .clbl-active { background: #E0E7FF; color: #4338CA; border: 1px solid #C7D2FE; }
   .clbl-unm    { background: #FFE4E6; color: #BE123C; border: 1px solid #FECDD3; }
@@ -427,6 +429,7 @@
   .clbl-edited { background: #EDE9FE; color: #6D28D9; border: 1px solid #C4B5FD; }
 
   body.dark .clbl-exact  { background: rgba(16,185,129,0.18); color: #6EE7B7; border-color: rgba(16,185,129,0.35); }
+  body.dark .clbl-market { background: rgba(14,165,233,0.20); color: #7DD3FC; border-color: rgba(56,189,248,0.40); }
   body.dark .clbl-fuzzy  { background: rgba(245,158,11,0.18); color: #FCD34D; border-color: rgba(245,158,11,0.35); }
   body.dark .clbl-active { background: rgba(99,102,241,0.22); color: #A5B4FC; border-color: rgba(99,102,241,0.4); }
   body.dark .clbl-unm    { background: rgba(244,63,94,0.18); color: #FDA4AF; border-color: rgba(244,63,94,0.35); }
@@ -876,7 +879,7 @@
         <i class="fa-solid fa-store"></i> تصفح الأدوية <span class="cnt">41,631</span>
       </button>
       <button id="tEDA" onclick="switchTab('eda')">
-        <i class="fa-solid fa-database"></i> هيئة الدواء <span class="cnt">82,795</span>
+        <i class="fa-solid fa-database"></i> هيئة الدواء <span class="cnt">16,032</span>
       </button>
       <button id="tDL" onclick="switchTab('downloads')">
         <i class="fa-solid fa-cloud-arrow-down"></i> مركز التحميل <span class="cnt" id="editBadgeCnt">0</span>
@@ -1231,10 +1234,10 @@
         <div class="dl-grid">
           <div class="dl-card">
             <div>
-              <h3><i class="fa-solid fa-database" style="color:#0F766E;"></i> قاعدة هيئة الدواء المصرية (82,795)</h3>
+              <h3><i class="fa-solid fa-database" style="color:#0F766E;"></i> قاعدة هيئة الدواء المصرية (16,032)</h3>
               <p>مثرية بأسعار السوق المحدّثة وروابط الصور — اختار القاعدة الكاملة أو البشري المتداول فقط.</p>
               <div class="dl-seg">
-                <button id="edaDlAll" class="active" onclick="setDlEdaMode('all')">الكل (82,795)</button>
+                <button id="edaDlAll" class="active" onclick="setDlEdaMode('all')">الكل (16,032)</button>
                 <button id="edaDlHuman" onclick="setDlEdaMode('human_mkt')">البشري المتداول (8,649)</button>
               </div>
               <div class="dl-meta-row" id="metaEda"></div>
@@ -1376,12 +1379,12 @@
 <div id="lb" onclick="closeLb()"><img id="lbImg" src=""></div>
 <div id="toast" class="toast"></div>
 
-<script src="data/sehacom_data.js?v=20270101_4"></script>
-<script src="data/yopharma_api_data.js?v=20270101_4"></script>
-<script src="data/hf_data.js?v=20270101_4"></script>
-<script src="data/eda_master_data.js?v=20270101_4"></script>
-<script defer src="data/otc_store_data.js?v=20270101_4"></script>
-<script src="data/supabase_config.js?v=20270101_4"></script>
+<script src="data/sehacom_data.js?v=20270101_5"></script>
+<script src="data/yopharma_api_data.js?v=20270101_5"></script>
+<script src="data/hf_data.js?v=20270101_5"></script>
+<script src="data/eda_master_data.js?v=20270101_5"></script>
+<script defer src="data/otc_store_data.js?v=20270101_5"></script>
+<script src="data/supabase_config.js?v=20270101_5"></script>
 <script>
 /* Compact Pure-JS SHA-256 (works 100% offline on file:/// as well as http://!) */
 function sha256Hex(str) {
@@ -1848,10 +1851,13 @@ function renderFocus() {
 
   box.innerHTML = meds.map((d, k) => {
     let cardCls = 'st-unm';
-    let edaBadge = '<span class="clbl clbl-unm"><i class="fa-solid fa-circle-xmark"></i> غير مسجل بـ EDA</span>';
-    if (d.st === 'exact_brand' || d.st === 'cosmetic_brand') {
+    let edaBadge = '<span class="clbl clbl-unm"><i class="fa-solid fa-circle-xmark"></i> غير مطابق</span>';
+    if (d.st === 'exact_brand' || d.st === 'cosmetic_brand' || d.st === 'smart_eda') {
       cardCls = 'st-exact';
       edaBadge = `<span class="clbl clbl-exact"><i class="fa-solid fa-circle-check"></i> مطابق EDA: ${esc(d.tn || d.n)}</span>`;
+    } else if (d.st === 'market_catalog') {
+      cardCls = 'st-market';
+      edaBadge = '<span class="clbl clbl-market"><i class="fa-solid fa-store"></i> كتالوج السوق (OTC / مكمل)</span>';
     } else if (d.st === 'high_fuzzy') {
       cardCls = 'st-fuzzy';
       edaBadge = `<span class="clbl clbl-fuzzy"><i class="fa-solid fa-circle-exclamation"></i> قريب من EDA: ${esc(d.tn)}</span>`;
@@ -2156,7 +2162,9 @@ function renderEda() {
     const actEsc = esc(r[2].replace(/'/g, ''));
     const mktPill = r[7] === 1
       ? '<span class="clbl clbl-exact"><i class="fa-solid fa-circle-check"></i> متداول</span>'
-      : '<span class="clbl clbl-unm"><i class="fa-solid fa-circle-minus"></i> غير متداول</span>';
+      : (r[7] === 2
+        ? '<span class="clbl clbl-market"><i class="fa-solid fa-store"></i> متوفر بالسوق</span>'
+        : '<span class="clbl clbl-unm"><i class="fa-solid fa-circle-minus"></i> غير متداول</span>');
     const pricePill = r[5] != null
       ? `<span class="clbl clbl-price"><i class="fa-solid fa-coins"></i> ${r[5]} ج.م</span>`
       : '<span style="color:var(--muted);">—</span>';

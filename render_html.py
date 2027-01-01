@@ -302,6 +302,7 @@ def render_luxury_atlas_html(sc_cnt: int, yp_cnt: int, eda_total: int, hf_cnt: i
   }}
   .med-card:hover {{ transform: translateY(-2px); box-shadow: 0 10px 24px rgba(15,23,42,0.08); }}
   .med-card.st-exact {{ border-right-color: #10B981; }}
+  .med-card.st-market {{ border-right-color: #0284C7; }}
   .med-card.st-fuzzy {{ border-right-color: #F59E0B; }}
   .med-card.st-active {{ border-right-color: #6366F1; }}
   .med-card.st-unm {{ border-right-color: #F43F5E; }}
@@ -439,6 +440,7 @@ def render_luxury_atlas_html(sc_cnt: int, yp_cnt: int, eda_total: int, hf_cnt: i
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }}
   .clbl-exact  {{ background: #DCFCE7; color: #15803D; border: 1px solid #86EFAC; }}
+  .clbl-market {{ background: #E0F2FE; color: #0369A1; border: 1px solid #7DD3FC; }}
   .clbl-fuzzy  {{ background: #FEF3C7; color: #B45309; border: 1px solid #FDE68A; }}
   .clbl-active {{ background: #E0E7FF; color: #4338CA; border: 1px solid #C7D2FE; }}
   .clbl-unm    {{ background: #FFE4E6; color: #BE123C; border: 1px solid #FECDD3; }}
@@ -449,6 +451,7 @@ def render_luxury_atlas_html(sc_cnt: int, yp_cnt: int, eda_total: int, hf_cnt: i
   .clbl-edited {{ background: #EDE9FE; color: #6D28D9; border: 1px solid #C4B5FD; }}
 
   body.dark .clbl-exact  {{ background: rgba(16,185,129,0.18); color: #6EE7B7; border-color: rgba(16,185,129,0.35); }}
+  body.dark .clbl-market {{ background: rgba(14,165,233,0.20); color: #7DD3FC; border-color: rgba(56,189,248,0.40); }}
   body.dark .clbl-fuzzy  {{ background: rgba(245,158,11,0.18); color: #FCD34D; border-color: rgba(245,158,11,0.35); }}
   body.dark .clbl-active {{ background: rgba(99,102,241,0.22); color: #A5B4FC; border-color: rgba(99,102,241,0.4); }}
   body.dark .clbl-unm    {{ background: rgba(244,63,94,0.18); color: #FDA4AF; border-color: rgba(244,63,94,0.35); }}
@@ -1398,12 +1401,12 @@ def render_luxury_atlas_html(sc_cnt: int, yp_cnt: int, eda_total: int, hf_cnt: i
 <div id="lb" onclick="closeLb()"><img id="lbImg" src=""></div>
 <div id="toast" class="toast"></div>
 
-<script src="data/sehacom_data.js?v=20270101_4"></script>
-<script src="data/yopharma_api_data.js?v=20270101_4"></script>
-<script src="data/hf_data.js?v=20270101_4"></script>
-<script src="data/eda_master_data.js?v=20270101_4"></script>
-<script defer src="data/otc_store_data.js?v=20270101_4"></script>
-<script src="data/supabase_config.js?v=20270101_4"></script>
+<script src="data/sehacom_data.js?v=20270101_5"></script>
+<script src="data/yopharma_api_data.js?v=20270101_5"></script>
+<script src="data/hf_data.js?v=20270101_5"></script>
+<script src="data/eda_master_data.js?v=20270101_5"></script>
+<script defer src="data/otc_store_data.js?v=20270101_5"></script>
+<script src="data/supabase_config.js?v=20270101_5"></script>
 <script>
 /* Compact Pure-JS SHA-256 (works 100% offline on file:/// as well as http://!) */
 function sha256Hex(str) {{
@@ -1870,10 +1873,13 @@ function renderFocus() {{
 
   box.innerHTML = meds.map((d, k) => {{
     let cardCls = 'st-unm';
-    let edaBadge = '<span class="clbl clbl-unm"><i class="fa-solid fa-circle-xmark"></i> غير مسجل بـ EDA</span>';
-    if (d.st === 'exact_brand' || d.st === 'cosmetic_brand') {{
+    let edaBadge = '<span class="clbl clbl-unm"><i class="fa-solid fa-circle-xmark"></i> غير مطابق</span>';
+    if (d.st === 'exact_brand' || d.st === 'cosmetic_brand' || d.st === 'smart_eda') {{
       cardCls = 'st-exact';
       edaBadge = `<span class="clbl clbl-exact"><i class="fa-solid fa-circle-check"></i> مطابق EDA: ${{esc(d.tn || d.n)}}</span>`;
+    }} else if (d.st === 'market_catalog') {{
+      cardCls = 'st-market';
+      edaBadge = '<span class="clbl clbl-market"><i class="fa-solid fa-store"></i> كتالوج السوق (OTC / مكمل)</span>';
     }} else if (d.st === 'high_fuzzy') {{
       cardCls = 'st-fuzzy';
       edaBadge = `<span class="clbl clbl-fuzzy"><i class="fa-solid fa-circle-exclamation"></i> قريب من EDA: ${{esc(d.tn)}}</span>`;
@@ -2178,7 +2184,9 @@ function renderEda() {{
     const actEsc = esc(r[2].replace(/'/g, ''));
     const mktPill = r[7] === 1
       ? '<span class="clbl clbl-exact"><i class="fa-solid fa-circle-check"></i> متداول</span>'
-      : '<span class="clbl clbl-unm"><i class="fa-solid fa-circle-minus"></i> غير متداول</span>';
+      : (r[7] === 2
+        ? '<span class="clbl clbl-market"><i class="fa-solid fa-store"></i> متوفر بالسوق</span>'
+        : '<span class="clbl clbl-unm"><i class="fa-solid fa-circle-minus"></i> غير متداول</span>');
     const pricePill = r[5] != null
       ? `<span class="clbl clbl-price"><i class="fa-solid fa-coins"></i> ${{r[5]}} ج.م</span>`
       : '<span style="color:var(--muted);">—</span>';
@@ -2977,6 +2985,10 @@ initServerSync();
 
 
 if __name__ == "__main__":
-    html_out = render_luxury_atlas_html(541, 299, 82795, 1988, 41631)
+    import json, re
+    _eda_js = (OUT_DIR / "data" / "eda_master_data.js").read_text(encoding="utf-8")
+    _m = re.search(r"window\.EDA_META\s*=\s*(\{.*?\});", _eda_js)
+    _eda_tot = json.loads(_m.group(1))["total"] if _m else 16032
+    html_out = render_luxury_atlas_html(541, 299, _eda_tot, 1988, 41631)
     (OUT_DIR / "index.html").write_text(html_out, encoding="utf-8")
-    print(f"LUXURY_ATLAS_READY | size={round((OUT_DIR/'index.html').stat().st_size/1024, 1)} KB")
+    print(f"LUXURY_ATLAS_READY | eda_total={_eda_tot:,} | size={round((OUT_DIR/'index.html').stat().st_size/1024, 1)} KB")
